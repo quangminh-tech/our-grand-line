@@ -1,0 +1,16 @@
+{
+  "name": "our-grand-line",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "grand-line-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "keep_vars": true
+}

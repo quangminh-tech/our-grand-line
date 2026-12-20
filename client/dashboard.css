@@ -1,0 +1,72 @@
+/* Dashboard: intentional compact composition; no chart libraries or external requests. */
+.visual-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 14px;align-items:stretch}
+.visual-dashboard .card{min-width:0;margin:0;box-shadow:var(--shadow)}
+.dash-heading{margin-bottom:14px}
+.dash-heading h2{font-size:18px;line-height:1.25}
+.visual-dashboard .pig-card{display:flex;flex-direction:column;justify-content:center}
+.visual-dashboard .pig-summary h2{font-size:17px}
+.visual-dashboard .pig-summary{align-items:center}
+.visual-dashboard .pig-stage-wrap{width:122px;height:122px}
+.visual-dashboard .pig-sprite.pig-image{width:118px;height:118px}
+.visual-dashboard .pig-info{display:none}
+.special-card{background:linear-gradient(130deg,#fff9f3,#fffdf8)}
+.together-count{display:flex;gap:11px;align-items:center;padding:9px 0 14px}
+.together-heart{width:55px;height:55px;border-radius:18px;background:#f6e2e0;color:#bd6a74;font-size:37px;display:grid;place-items:center;flex:none;line-height:1}
+.together-count strong{display:block;font-size:24px;line-height:1.3;font-weight:750}
+.together-count small,.milestone-row small{display:block;color:var(--muted);font-size:13px}
+.together-count .mini{margin-top:4px}
+.milestone-list{display:grid;gap:9px;margin-bottom:13px}
+.milestone-row{display:flex;align-items:center;gap:10px}
+.milestone-row .flex1{min-width:0}.milestone-row .flex1 strong{overflow-wrap:anywhere;font-size:14px}
+.milestone-date{display:grid;place-items:center;min-width:44px;background:#fff0e8;border-radius:9px;padding:4px;color:#9e6259;line-height:1.1}
+.milestone-date strong{font-size:19px}.milestone-date small{font-size:11px;color:#9e6259}
+.source-milestones{display:grid;gap:7px;border-top:1px solid var(--line);padding-top:12px}
+.chart-totals{display:flex;gap:20px;flex-wrap:wrap;margin:0 0 15px}
+.chart-totals>div{display:grid;gap:3px;min-width:0}
+.chart-totals span{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.chart-totals strong{font-size:21px;line-height:1.15;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.chart-dot{display:inline-block;width:9px;height:9px;border-radius:3px;flex:none}
+.deposit{background:#5f9b86}.spending{background:#e4a091}.planned{background:#dae9e2}
+.fund-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.fund-bar-month{display:grid;gap:7px;text-align:center;min-width:0}
+.bar-pair{height:105px;background:repeating-linear-gradient(to top,transparent 0,transparent 25px,#e9ece3 25px,#e9ece3 26px);border-bottom:1px solid #dce2d7;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:0 4px}
+.chart-bar{height:var(--bar);width:min(18px,40%);border-radius:5px 5px 0 0;transition:height .3s ease}
+.fund-bar-month small,.week-bars small,.chart-empty{color:var(--muted);font-size:12px}
+.chart-empty{display:block;text-align:center;margin-top:9px}
+.wellness-top{display:flex;align-items:center;gap:20px;margin:3px 0 15px}
+.care-ring{width:112px;height:112px;border-radius:50%;background:conic-gradient(#5f9b86 var(--progress),#e4ece3 0);display:grid;place-items:center;flex:none;padding:10px}
+.care-ring>div{width:100%;height:100%;border-radius:50%;background:var(--paper);display:grid;align-content:center;justify-items:center;line-height:1.1}
+.care-ring strong{font-size:25px}.care-ring small{font-size:11px;color:var(--muted);margin-top:4px}
+.week-chart{flex:1;min-width:0}
+.week-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.week-bars>div{display:grid;gap:5px;text-align:center}
+.week-track{height:67px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #dfe7df}
+.week-track>span{width:100%;max-width:16px;background:#dae9e2;height:var(--planned);border-radius:4px 4px 0 0;display:flex;align-items:flex-end;overflow:hidden}
+.week-track i{display:block;width:100%;background:#5f9b86}
+.chart-key{display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:8px}
+.compact-task-list{margin-bottom:9px}.compact-task-list .task{font-size:13px}.compact-task-list .task small{display:none}
+.dash-upcoming{grid-column:1/-1}.dash-upcoming .rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.dash-upcoming .entry{min-width:0}.dash-upcoming .entry .flex1{min-width:0;overflow-wrap:anywhere}
+.cycle-compact .cycle-event-head{padding:11px 15px}.cycle-compact .cycle-date{width:54px;min-width:54px}
+.cycle-compact .cycle-date strong{font-size:27px}
+.cycle-compact .cycle-event-head h2{font-size:18px}
+.cycle-compact-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.cycle-compact-actions button{font-size:13px;padding:8px 12px}
+.favorites-highlight .pref-highlight-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.merry-hero{min-height:134px!important}.merry-hero .hero-copy h2{margin:0 0 10px}
+#voyage-loader{position:fixed;inset:0;z-index:9999;background:#f7f7ef;display:grid;place-items:center;opacity:1;transition:opacity .24s ease;pointer-events:auto}
+#voyage-loader[hidden]{display:none}
+#voyage-loader.is-ready{opacity:0;pointer-events:none}
+.voyage-track{width:min(360px,86vw);height:150px;position:relative;overflow:hidden;isolation:isolate}
+.voyage-sea{position:absolute;inset:auto 0 18px;height:25px;background:radial-gradient(ellipse at 50% 105%,transparent 69%,#8ebeb2 72%,#8ebeb2 76%,transparent 79%) 0 0/48px 20px repeat-x;animation:sea-wave 1s linear infinite;opacity:.8}
+.voyage-traveller{position:absolute;left:0;bottom:27px;width:108px;height:108px;animation:merry-sail 1.65s cubic-bezier(.35,.15,.65,.85) infinite}
+.voyage-traveller img{display:block;width:100%;height:100%;object-fit:contain;transform:scaleX(-1);animation:merry-bob .65s ease-in-out infinite alternate}
+.voyage-wake{position:absolute;left:8%;right:8%;bottom:3px;height:5px;opacity:.6;background:linear-gradient(90deg,transparent,#85b4a8,transparent);border-radius:50%}
+@keyframes merry-sail{0%{left:-28%;opacity:0}12%{opacity:1}86%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes merry-bob{from{transform:scaleX(-1) rotate(-4deg) translateY(0)}to{transform:scaleX(-1) rotate(3deg) translateY(-6px)}}
+@keyframes sea-wave{to{background-position:-48px 0}}
+@media(min-width:1350px){.visual-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))}.wellness-chart{grid-column:span 2}.dash-upcoming{grid-column:auto}.dash-upcoming .rows{grid-template-columns:1fr}.favorites-highlight .pref-highlight-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:1050px){.dash-upcoming .rows{grid-template-columns:1fr}.visual-dashboard .pig-stage-wrap{width:94px;height:94px}.visual-dashboard .pig-sprite.pig-image{width:92px;height:92px}.wellness-top{gap:12px}}
+@media(max-width:800px){.visual-dashboard{grid-template-columns:1fr;gap:10px}.cycle-compact .cycle-event-head{flex-wrap:wrap}.cycle-compact-actions{width:100%;justify-content:flex-start}.cycle-compact-actions button{flex:1}.favorites-highlight .pref-highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.visual-dashboard .pig-stage-wrap{width:110px;height:110px}.visual-dashboard .pig-sprite.pig-image{width:108px;height:108px}.merry-hero{min-height:122px!important}}
+@media(prefers-reduced-motion:reduce){#voyage-loader,.voyage-traveller,.voyage-traveller img,.voyage-sea,.chart-bar{animation:none;transition:none}.voyage-traveller{left:calc(50% - 54px)}}
+.data-warning{background:#fff2d5;border:1px solid #efcf94;color:#805e28;padding:12px;border-radius:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}

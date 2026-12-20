@@ -1,0 +1,44 @@
+/* Health notebook and character details */
+.character.ch10{background:#f6dce5 url('bonney.webp') center/contain no-repeat;background-size:100% 100%!important;background-position:center!important}
+.health-quick{background:linear-gradient(140deg,#fff4f6,#fffdf8);border-color:#efdbde!important}
+.quick-title{display:flex;align-items:center;gap:12px}
+.quick-title .character{width:45px;height:45px}.quick-title h2{font-size:19px}.quick-title small{color:var(--muted);font-size:13px}
+.quick-body{min-height:82px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:9px 0}
+.quick-pain{display:flex;align-items:center;gap:6px}.quick-pain strong{font-size:37px;font-weight:750;color:#99666c;line-height:1}.quick-pain span{color:var(--muted);font-size:13px;line-height:1.3}
+.health-quick .actions{margin:0;gap:7px}.health-quick .actions button{font-size:13px;padding:8px 10px}
+.attention-card{border:2px solid #d7786b!important}
+.wellness-hero{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 20px;margin-bottom:15px;background:linear-gradient(125deg,#f9e7e5,#fdf5e2);border:1px solid #ecd8d7;border-radius:17px}
+.wellness-hero>div:first-child{display:flex;align-items:center;gap:13px}.wellness-hero .character{height:62px;width:62px}.wellness-hero h2{font-size:23px}.wellness-hero small{color:var(--muted);font-size:14px}.wellness-hero .actions{margin:0}
+.wellness-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.wellness-wide{grid-column:1/-1}
+.well-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:15px}
+.well-metrics>div{background:#f6f4e9;border-radius:12px;padding:12px;min-width:0}
+.well-metrics strong,.well-metrics small{display:block}.well-metrics strong{color:#426f62;font-size:25px;font-variant-numeric:tabular-nums}.well-metrics small{font-size:12px;color:var(--muted)}
+.symptom-chart{padding:12px 0 3px}.symptom-chart h3{font-size:15px;margin-bottom:10px}
+.symptom-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.symptom-col{display:grid;text-align:center;gap:4px;color:var(--muted)}.symptom-col strong{font-size:13px;color:#a1666b}.symptom-col small{font-size:12px}
+.symptom-track{height:90px;display:flex;justify-content:center;align-items:flex-end;border-bottom:1px solid #e4e3d9;background:repeating-linear-gradient(to top,transparent 0,transparent 21px,#edebe3 21px,#edebe3 22px)}
+.symptom-track span{width:min(24px,60%);background:#e2a6ae;border-radius:5px 5px 0 0;min-height:2px}.symptom-track span.no-reading{min-height:0}
+.symptom-chart>.muted{display:block;font-size:12px;margin-top:9px}
+.visit-profile{display:grid;gap:7px}.visit-profile>div{padding:8px 10px;border-radius:10px;background:#f5f6ef;white-space:pre-wrap;overflow-wrap:anywhere}.visit-profile small,.visit-profile strong{display:block}.visit-profile small{color:var(--muted);font-size:12px}.visit-profile strong{font-size:14px;font-weight:550}
+.medicine-note{font-size:13px;color:#876440;background:#fff2d9;border-radius:10px;padding:11px;margin-top:11px;line-height:1.55}
+.health-safety{grid-column:1/-1;background:#fff6e6;border:1px solid #eddbb8;border-radius:13px;padding:12px 15px;margin:10px 0;color:#785939;font-size:14px;line-height:1.55}
+.health-safety strong{font-size:15px}.health-safety p{margin:3px 0 5px}.health-safety a,.medicine-note a{color:inherit;font-size:12px;text-decoration:underline}.safety-urgent{background:#fde5df;color:#974b42;border-color:#d8867b;border-width:2px}.health-safety .secondary{font-size:12px;padding:7px 10px}
+.well-log{border:1px solid #e5e7dd;border-radius:13px;padding:12px;background:#fffefa;min-width:0}.well-log-top{display:flex;align-items:center;gap:8px}.well-log-top>div:first-child{flex:1;min-width:0}.well-log-top small{display:block;color:var(--muted);font-size:12px}.well-log-top .mini{padding:5px 9px}.pain-pill{border-radius:10px;color:#9b626b;background:#f6e5e7;padding:4px 9px;font-size:14px;font-weight:650;flex:none}
+.well-tags{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.well-tags span{border-radius:7px;background:#f5e8e7;color:#90666a;font-size:12px;padding:4px 7px;overflow-wrap:anywhere}
+.well-log p{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}.well-log p b{font-weight:650}
+.well-empty{padding:15px 10px;background:#f7f7ef;border-radius:11px;color:var(--muted);font-size:14px;margin:6px 0}
+.well-form-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.well-form-pair>label{min-width:0}
+.consent-note{padding:8px 11px;background:#edf4e9;border-radius:9px;color:#5c7965;font-size:13px}
+.symptoms-field{border:0;padding:0;margin:0;min-width:0}.symptoms-field legend{font-size:14px;font-weight:650;margin:4px 0 7px}
+.symptom-options{display:flex;flex-wrap:wrap;gap:6px}.fields .symptom-chip{display:flex;align-items:center;gap:6px;flex-direction:row;padding:7px 9px;background:#f3f5ed;border:1px solid #e2e6db;border-radius:9px;font-size:13px;line-height:1.2;cursor:pointer}.fields .symptom-chip input{width:15px;height:15px;flex:none;accent-color:#568575}.fields .symptom-chip:has(input:checked){background:#dcebe0;border-color:#92b7a0}.fields .flag-chip{background:#fff1e9}.fields .flag-chip:has(input:checked){background:#fbded6;border-color:#d38278}
+.gut-checklist{display:grid;gap:7px}.gut-checklist .task{font-size:14px;cursor:pointer}
+.cycle-insights{margin:12px 0}
+.cycle-hero-data{display:flex;align-items:center;gap:15px;margin:10px 0 15px}.cycle-orbit{width:110px;height:110px;border:8px solid #f1d8da;border-right-color:#d797a0;border-radius:50%;display:grid;place-items:center;flex:none;background:#fff6f4}.cycle-orbit>div{text-align:center;line-height:1.1}.cycle-orbit strong{font-size:35px;color:#ad6974}.cycle-orbit small{display:block;color:var(--muted);font-size:12px;margin-top:5px}.cycle-hero-data .flex1>strong{font-size:15px}.cycle-hero-data small{font-size:13px;color:var(--muted)}.estimate-date{font-size:24px;font-weight:750;color:#92636e}
+.estimate-range{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;background:#fbeeed;border-radius:10px;padding:10px 12px;font-size:13px;color:#95646b;margin-bottom:15px}
+.cycle-milestones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0}.cycle-milestones>div{display:flex;flex-direction:column;gap:5px;align-items:flex-start;position:relative}.cycle-milestones i{width:10px;height:10px;border-radius:50%;background:#d89aa1;box-shadow:0 0 0 4px #f6e5e3;margin:5px}.cycle-milestones>div:not(:last-child)::after{content:"";position:absolute;left:20px;right:-6px;top:9px;border-top:2px dashed #edd1d0}.cycle-milestones small{font-size:12px;color:var(--muted)}.cycle-milestones b{font-size:13px}
+.cycle-length-bars{display:grid;gap:6px;margin-bottom:8px}.cycle-length-bars>div{height:23px;display:flex;align-items:center;position:relative;background:#f8f0e8;border-radius:7px;overflow:hidden}.cycle-length-bars span{display:block;height:100%;background:#e8bdc2;border-radius:7px}.cycle-length-bars b{position:absolute;right:8px;font-size:12px;color:#855760}
+.crew-grid{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+@media(min-width:1350px){.visual-dashboard .wellness-chart{grid-column:span 2}.visual-dashboard .dash-upcoming{grid-column:1/-1}.dash-upcoming .rows{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.wellness-layout{grid-template-columns:1fr}.wellness-wide{grid-column:auto}.wellness-hero{padding:12px}.wellness-hero .character{width:47px;height:47px}.wellness-hero h2{font-size:19px}.well-metrics>div{padding:9px}.well-metrics strong{font-size:21px}.well-form-pair{gap:7px}.cycle-orbit{width:88px;height:88px}.cycle-orbit strong{font-size:27px}.estimate-date{font-size:21px}}
+
+.well-detail-fields{padding:10px 12px;background:#f6f6ed;border:1px solid #e3e6d8;border-radius:11px}.well-detail-fields summary{cursor:pointer;font-weight:650;font-size:14px;color:#426f62}.well-detail-fields>div{display:grid;gap:9px;margin-top:10px}.well-detail-fields textarea{min-height:60px}.wellness-history .well-empty{margin:0}.wellness-layout .health-safety{margin:0}.wellness-layout .gut-checklist{gap:6px}
