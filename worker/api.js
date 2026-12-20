@@ -1,4 +1,4 @@
-/* The build includes relations.js before this module. Host authentication supplies the stable owner ID. */
+/* The build includes relations.js before this module. Password session authentication supplies an authorized editor. */
 const recordTables=[
   ['wish_items',['id','title','target_vnd','target_date','payload']],
   ['fund_entries',['id','goal_id','date','kind','amount','person','payload']],
@@ -57,9 +57,10 @@ async function readSnapshot(db, owner){
   for(const row of [...result[7].results,...result[8].results])if(diaryLists.includes(row.kind))data[row.kind].push(JSON.parse(row.payload));
   return {revision:head.rev,data};
 }
-async function commitSnapshot(db,owner,expected,data){
+async function commitSnapshot(db,owner,expected,data,editor){
   const rev=crypto.randomUUID(),meta={...data};
   for(const k of diaryLists)delete meta[k];
+  meta.lastUpdatedBy=editor;meta.lastUpdatedAt=new Date().toISOString();
   const statements=[db.prepare("INSERT INTO diary_versions(owner,rev,meta,created_at) SELECT ?,?,?,? WHERE COALESCE((SELECT rev FROM diary_heads WHERE owner=?),'')=?").bind(owner,rev,JSON.stringify(meta),new Date().toISOString(),owner,expected||'')];
   const rows=createRows(data);
   recordTables.forEach(([table,columns],i)=>{
@@ -84,7 +85,7 @@ async function commitSnapshot(db,owner,expected,data){
     throw error;
   }
 }
-async function diaryApi(request,env,owner){
+async function diaryApi(request,env,owner,editor){
   if(!owner)return json({error:'Yêu cầu đăng nhập chủ sở hữu.'},401);
   if(!env.DB)return json({error:'CSDL chưa sẵn sàng.'},503);
   try{
@@ -97,7 +98,7 @@ async function diaryApi(request,env,owner){
     if(!isObject(input)||!(input.revision===null||typeof input.revision==='string'))return json({error:'Thiếu phiên bản dữ liệu.'},400);
     const errors=checkSnapshot(input.data);
     if(errors.length)return json({error:errors.join(' · ')},422);
-    const result=await commitSnapshot(env.DB,owner,input.revision,input.data);
+    const result=await commitSnapshot(env.DB,owner,input.revision,input.data,editor);
     return result.conflict?json({error:'Dữ liệu đã thay đổi trên thiết bị khác.'},409):json(result);
   }catch(error){
     // Do not log symptom text, medication data, or personal records.

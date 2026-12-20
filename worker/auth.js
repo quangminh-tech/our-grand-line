@@ -1,0 +1,64 @@
+// Only two preprovisioned accounts. Secrets contain salted hashes of generated
+// 192-bit passwords (never passwords themselves); random credentials avoid
+// expensive password KDF work on the Workers Free CPU budget.
+const enc=new TextEncoder();
+const hex=bytes=>Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+const digest=async value=>hex(await crypto.subtle.digest('SHA-256',enc.encode(value)));
+const token=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
+const eq=(a,b)=>{if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0};
+const cookieName='__Host-grandline';
+function users(env){
+ try{
+  const cfg=JSON.parse(env.AUTH_USERS);
+  if(!Array.isArray(cfg.users)||cfg.users.length!==2||new Set(cfg.users.map(u=>u.email)).size!==2||! /^[a-f0-9]{64}$/.test(cfg.rateKey))return null;
+  if(!cfg.users.every(u=>typeof u.email==='string'&&u.email===u.email.toLowerCase()&&typeof u.name==='string'&&/^[a-f0-9]{32}$/.test(u.salt)&&/^[a-f0-9]{64}$/.test(u.hash)))return null;
+  return cfg;
+ }catch{return null}
+}
+function authCookie(request){
+ const v=(request.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);
+ return /^[a-f0-9]{64}$/.test(v||'')?v:null;
+}
+function setSessionCookie(value,age,remember=true){
+ return cookieName+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict'+(remember?'; Max-Age='+age:'');
+}
+async function currentUser(request,env,cfg){
+ const value=authCookie(request);if(!value||!cfg||!env.DB)return null;
+ const row=await env.DB.prepare('SELECT email,credential_id FROM auth_sessions WHERE token_hash=? AND expires_at>?').bind(await digest(value),Date.now()).first();
+ const u=cfg.users.find(x=>x.email===row?.email);return u&&eq(await digest(u.hash),row.credential_id)?u:null;
+}
+function authReply(data,status=200,cookie){
+ const r=json(data,status);if(cookie)r.headers.set('Set-Cookie',cookie);return r;
+}
+function safePost(req){return req.method==='POST'&&req.headers.get('Origin')===new URL(req.url).origin&&req.headers.get('Content-Type')?.split(';')[0].trim()==='application/json'}
+async function login(request,env,cfg){
+ if(!safePost(request))return authReply({error:'Yêu cầu không hợp lệ.'},403);
+ if(!cfg||!env.DB)return authReply({error:'Chưa cấu hình tài khoản. Liên hệ người quản lý.'},503);
+ // Size check before parsing. Reject oversized streamed bodies too.
+ const reader=request.body?.getReader(); if(!reader)return authReply({error:'Thiếu thông tin đăng nhập.'},400);
+ let bytes=0,parts=[];
+ for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.length;if(bytes>4096){await reader.cancel();return authReply({error:'Yêu cầu quá dài.'},413)}parts.push(value)}
+ let input;try{input=JSON.parse(await new Blob(parts).text())}catch{return authReply({error:'Thông tin không hợp lệ.'},400)}
+ if(!input||typeof input.email!=='string'||typeof input.password!=='string'||input.email.length>254||input.password.length>256)return authReply({error:'Thông tin không hợp lệ.'},400);
+ const now=Date.now(),windowMs=15*60*1000,windowId=Math.floor(now/windowMs);
+ const ip=request.headers.get('CF-Connecting-IP')||'unknown';
+ const bucket=await digest(cfg.rateKey+':'+ip+':'+windowId);
+ // Atomic increment prevents concurrent attempts bypassing the limit.
+ const limit=await env.DB.prepare('INSERT INTO auth_attempts(bucket,expires_at,attempts) VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET attempts=attempts+1 RETURNING attempts').bind(bucket,(windowId+1)*windowMs).first();
+ if(limit.attempts>8)return authReply({error:'Thử quá nhiều lần. Vui lòng đợi tối đa 15 phút.'},429);
+ const email=input.email.trim().toLowerCase(),u=cfg.users.find(x=>x.email===email);
+ const candidate=await digest((u?.salt||'00000000000000000000000000000000')+':'+input.password);
+ if(!eq(candidate,u?.hash||'0'.repeat(64))||!u)return authReply({error:'Email hoặc mật khẩu không đúng.'},401);
+ const t=token(),age=input.remember===true?30*86400:12*3600;
+ const previous=authCookie(request);
+ const statements=[env.DB.prepare('DELETE FROM auth_sessions WHERE expires_at<=?').bind(now),env.DB.prepare('DELETE FROM auth_attempts WHERE expires_at<=?').bind(now)];
+ if(previous)statements.push(env.DB.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await digest(previous)));
+ statements.push(env.DB.prepare('INSERT INTO auth_sessions(token_hash,email,credential_id,expires_at) VALUES(?,?,?,?)').bind(await digest(t),u.email,await digest(u.hash),now+age*1000));
+ await env.DB.batch(statements);
+ return authReply({name:u.name},200,setSessionCookie(t,age,input.remember===true));
+}
+async function logout(request,env){
+ if(!safePost(request))return authReply({error:'Yêu cầu không hợp lệ.'},403);
+ const t=authCookie(request);if(t&&env.DB)await env.DB.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await digest(t)).run();
+ return authReply({ok:true},200,setSessionCookie('',0));
+}

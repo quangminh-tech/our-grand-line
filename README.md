@@ -1,107 +1,75 @@
-# Our Grand Line V12 — GitHub + Cloudflare Free
+# Our Grand Line V13 — Email + Password
 
-Bản nâng cấp quy trình triển khai từ V11. Giữ giao diện, chức năng, cơ chế đồng bộ và dữ liệu hiện có. Không tạo Worker hay database mới nếu đã triển khai V11.
+Ứng dụng riêng của Minh Quang và Khuê Nhã. Cloudflare Worker `our-grand-line`, D1 `grand-line-db`, GitHub Actions. Giữ nguyên dữ liệu V12 và owner `grand-line-private`. Không cần Cloudflare Zero Trust, Access OTP, VPS hay domain trả phí.
 
-## 1. Chuẩn bị repository Private
+## Trang login
 
-Giải nén vào **thư mục mới**. Giữ bản V11 và tải bản sao nhật ký từ ứng dụng trước khi cập nhật. Không sao chép file cấu hình V11 vào thư mục Git.
+Phong cách hải trình, dùng artwork sẵn có của dự án. Hai tài khoản riêng, nhập email + mật khẩu của ứng dụng (KHÔNG phải mật khẩu Gmail), không đăng ký công khai. Ghi nhớ 30 ngày hoặc phiên trình duyệt tối đa 12 giờ. Đăng xuất thu hồi phiên trên máy chủ. Bảo vệ cả API và trang nhật ký. Hệ thống lưu tên người sửa cuối cùng trong metadata; chưa có lịch sử audit từng mục.
 
-Tạo repository **Private**, tên `our-grand-line` tại https://github.com/new (không chọn tạo README, .gitignore hoặc license).
+## Triển khai V13 trên repository và Worker đang chạy
 
-Mở Terminal tại thư mục mới trên Mac, chạy:
+### 0. Chuẩn bị
+- Node.js 24, terminal Mac, đã có repo GitHub private và Cloudflare account.
+- Giữ nguyên 3 GitHub Actions secrets hiện có: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, D1_DATABASE_ID. Không cần gửi token, OTP hay mật khẩu cho người khác. Nếu token từng xuất hiện trong ảnh, thu hồi và thay bằng token mới.
+- D1 hiện có phải là grand-line-db. Không tạo D1 hay Worker mới.
+- GitHub > Settings > Secrets and variables > Actions > Variables: tạm đổi ENABLE_AUTO_DEPLOY thành false.
+- Vì đây là dữ liệu sức khỏe riêng tư, sao lưu D1 và bản JSON nhật ký trên thiết bị cũ nếu có, trước khi chuyển.
+- Nếu đã bật Access thì giữ nguyên cho tới khi V13 đã deploy và kiểm tra được lớp xác thực mới. Nếu chỉ đang tạo Access Application chưa lưu, không cần hoàn thành.
 
+### 1. Cập nhật source
+Giải nén ZIP, mở thư mục Our-Grand-Line-V13. Sao chép toàn bộ nội dung vào thư mục repo our-grand-line đang có, kể cả .github và .gitignore (giữ nguyên .git). Trên Mac có thể dùng rsync với đường dẫn đúng, KHÔNG dùng --delete.
+
+Ví dụ từ terminal trong repo đang có:
 ```bash
-node -v
+rsync -av --exclude='.git' "/đường/dẫn/Our-Grand-Line-V13/" ./
 npm test
-git init -b main
-git add .
-git status
-git commit -m "Release V12: GitHub deployment and database safeguards"
-git remote add origin https://github.com/TEN_GITHUB_CUA_BAN/our-grand-line.git
-git push -u origin main
 ```
+Kiểm tra git status; không commit .env, .dev.vars, wrangler.jsonc, file backup hoặc mật khẩu.
 
-Thay TEN_GITHUB_CUA_BAN bằng username thực tế. Nếu Git yêu cầu danh tính commit, đặt `git config user.name` và `git config user.email` (có thể dùng noreply của GitHub). Nếu đã có repository, không force-push: clone repository cũ, tạo branch, chép source đã review và merge.
-
-**Không push** file cấu hình sinh ra `wrangler.jsonc`, token, email thật, nhật ký JSON, database, bản sao lưu hoặc thư mục dist. Các bản sao lưu nên để ngoài repository. Trước mỗi commit xem `git status` và `git diff --cached`.
-
-## 2. Cloudflare đang có
-
-- Worker: `our-grand-line`, tên miền workers.dev cũ giữ nguyên.
-- D1: `grand-line-db`, binding `DB`.
-- V11 và V12 sử dụng cùng namespace nhật ký, schema và migration.
-- ALLOWED_EMAILS đã cấu hình trên Worker. V12 không đưa email vào Git; `keep_vars` giữ lại biến hiện có trên Cloudflare.
-- Cloudflare Access cần được bật cho **All traffic**, chỉ cho phép đúng hai email. Nếu thiếu Access hoặc allowlist, backend từ chối truy cập.
-- Không tạo D1 mới, không xóa D1, không sửa migration đã áp dụng.
-
-## 3. GitHub Actions tự động
-
-Tạo Cloudflare API token tại My Profile → API Tokens. Cấp quyền Workers Scripts Edit (hoặc quyền Editor cho Worker hiện tại), D1 Edit, giới hạn phạm vi tài khoản chứa Worker và database. Nếu UI có tên quyền khác, đọc mô tả quyền và tài liệu chính thức. Không dùng Global API Key. Không cấp quyền quản trị Access hoặc quyền chỉnh DNS không cần thiết.
-
-GitHub repo → Settings → Secrets and variables → Actions → Secrets → New repository secret. Tạo:
-
-| Secret | Giá trị |
-|---|---|
-| CLOUDFLARE_API_TOKEN | API token vừa tạo |
-| CLOUDFLARE_ACCOUNT_ID | Account ID tại Workers & Pages |
-| D1_DATABASE_ID | UUID của grand-line-db (D1 Overview) |
-
-Không gửi token qua chat, không paste vào file source. Tài liệu: https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets
-
-Vào Actions → Deploy Cloudflare → Run workflow → branch main. Để `apply_migrations` = false khi cập nhật V11 đã có migration. Workflow build, test, kiểm tra migration, deploy. Nếu báo thiếu migration, xem hướng dẫn DB dưới đây.
-
-Khi lần deploy thủ công thành công và đã kiểm tra Access/DB, vào Settings → Secrets and variables → Actions → Variables → New repository variable: tên `ENABLE_AUTO_DEPLOY`, giá trị `true`.
-
-Từ đó, push main tự động deploy. Pull request chạy CI, không được cấp token triển khai. Nếu không muốn tự deploy, xóa hoặc sửa variable thành false. Không đồng thời kích hoạt Cloudflare Git integration vì sẽ tạo hai pipeline deploy.
-
-## 4. Quy trình làm việc hằng ngày
-
+### 2. Khai báo hai tài khoản (làm một lần)
+Từ repo vừa cập nhật trên Mac:
 ```bash
-git pull --ff-only
-git switch -c feature/ten-tinh-nang
-npm run dev
-npm test
-git add .
-git diff --cached
-git commit -m "feat: mo ta thay doi"
-git push -u origin feature/ten-tinh-nang
-```
-
-Tạo Pull Request vào main, xem CI pass rồi merge. Nếu ENABLE_AUTO_DEPLOY=true, Actions triển khai lên cùng Worker. Preview local mặc định http://127.0.0.1:4173, chỉ giao diện, không kết nối D1 production.
-
-## 5. Cập nhật database
-
-Chỉ dùng forward migration, thêm file SQL mới có số tăng dần trong drizzle/. Giữ nguyên file 0000. Kiểm thử schema từ đầu bằng npm test. Trước khi áp dụng lên DB thật, tải bản sao nhật ký riêng tư và review SQL, ưu tiên thay đổi tương thích ngược.
-
-Chạy Deploy Cloudflare thủ công với apply_migrations=true chỉ khi đã duyệt migration. Workflow mặc định chỉ đọc migration metadata; nếu có file chưa áp dụng, chặn deploy. Không dùng reset/drop hoặc migration phá dữ liệu. Việc quay lại bản Worker cũ không tự quay lại schema; kiểm tra tương thích trước khi rollback.
-
-## 6. Deploy thủ công từ Mac (không cần GitHub Actions)
-
-```bash
-npm run configure
 npm run cf:login
-npm run db:status
-npm run deploy
+npm run configure
+npm run auth:setup
 ```
+- configure hỏi UUID D1 hiện có; lấy từ Cloudflare > Storage & databases > D1 > grand-line-db.
+- auth:setup hỏi email thật của Minh Quang và Khuê Nhã, sau đó xác nhận YES.
+- Script tạo hai mật khẩu ngẫu nhiên mạnh (32 ký tự base64url), tính salted SHA-256 hash trên Mac và gửi CHỈ hash tới Worker secret AUTH_USERS. Mật khẩu được in một lần trên terminal sau khi Wrangler xác nhận thành công. Lưu ngay vào password manager. Không đưa vào GitHub hay gửi ảnh.
+- Đừng dùng mật khẩu Gmail. Không sửa thủ công secret để đặt mật khẩu ngắn/đoán được. Thiết kế dựa trên mật khẩu ngẫu nhiên entropy cao để phù hợp CPU Workers Free; không phù hợp cho mật khẩu tùy ý yếu. Chạy lại auth:setup sẽ cấp lại cả hai mật khẩu, vô hiệu phiên cũ.
+- Wrangler secret put tạo phiên bản deployment của Worker đang tồn tại; không cập nhật source code V12 ở bước này. V12 vẫn hoạt động theo access cũ. Khi V13 lên, không có secret hợp lệ thì API đóng truy cập.
 
-Nhập UUID database hiện tại khi configure hỏi. File wrangler.jsonc được sinh cục bộ và gitignore. Nếu môi trường không có terminal tương tác, dùng biến D1_DATABASE_ID rồi chạy npm run configure -- --ci. Chỉ chạy npm run db:migrate khi đã review và cần áp dụng migration.
+### 3. Push GitHub
+```bash
+git status
+git add .
+git diff --cached --stat
+git commit -m "Release V13: email password login"
+git push origin main
+```
+Đợi CI xanh. Nếu automatic deploy vẫn bị tắt, bước deploy push sẽ skip (đúng).
 
-## 7. Kiểm tra sau cập nhật
+### 4. Deploy lần đầu V13
+Vào GitHub > Actions > Deploy Cloudflare > Run workflow > main.
+Tick **Áp dụng migration D1 đã được duyệt** vì V13 thêm 0001_auth.sql (2 bảng session/rate limit). Migration này không xóa hoặc sửa bảng nhật ký V12. Workflow sẽ kiểm tra đủ migrations trước deploy.
+Chờ xanh. Với deploy sau chỉ sửa giao diện, bỏ tick. Sau khi kiểm tra thành công có thể bật ENABLE_AUTO_DEPLOY=true lại.
+Nếu không dùng GitHub Actions: `npm run db:status`, kiểm tra SQL, `npm run db:migrate`, rồi `npm run deploy`. Không deploy đồng thời hai cách.
 
-1. Dùng cửa sổ riêng tư chưa đăng nhập: không vào được app/API.
-2. Đăng nhập bằng email được phép. Kiểm tra dữ liệu cũ, không tạo bản mặc định chồng lên dữ liệu.
-3. Thiết bị thứ hai: nếu đã có nhật ký trên D1, chọn tải bản đã lưu sau khi đồng ý chia sẻ. Không bật tạo nhật ký rỗng đè lên bản cũ.
-4. Thử thay đổi không nhạy cảm rồi mở lại trên thiết bị kia. Kiểm tra xung đột bảo toàn bản cục bộ.
-5. Nếu lỗi: xem GitHub Actions và Cloudflare Workers → Deployments. Rollback chỉ khi schema còn tương thích.
+### 5. Bỏ Cloudflare Access sau khi V13 đã deploy
+- Nếu Access chưa được bật, bỏ qua bước này.
+- Nếu Access đã được tạo: Cloudflare Workers & Pages > our-grand-line > Security kiểm tra cơ chế Access; trong Zero Trust > Access controls > Applications, bỏ riêng ứng dụng bảo vệ Worker our-grand-line. Không đụng các app/policy khác. Nếu bật Access ở cấp account, lưu ý phạm vi trước khi thay đổi; không tắt toàn bộ tài khoản nếu có Worker khác.
+- Chỉ bỏ lớp chắn cũ sau khi đã cấu hình AUTH_USERS và deployment V13 thành công. Mở cửa sổ ẩn danh vào URL dưới. V13 phải hiện login, không được mở nhật ký trực tiếp.
+- Nếu gặp lỗi, bật lại Access khi có thể; không nhập dữ liệu riêng tư cho đến khi thử bảo vệ API thành công.
 
-V12 chưa bổ sung Web Push nền, chưa thay đổi UX hoặc mô hình đồng bộ snapshot hiện có. Giới hạn 650 bản ghi/lần đồng bộ và 1 MB payload vẫn giữ. Không ghi thông tin sức khỏe khi chưa có sự đồng ý.
+### 6. Kiểm tra
+URL: https://our-grand-line.our-knqm.workers.dev
+- Mở cửa sổ ẩn danh. Login hiển thị. /api/diary chưa đăng nhập trả 401, /app.js trả 401.
+- Email sai hoặc password sai bị từ chối. Email/password đúng của từng người dùng được. Đăng xuất rồi gọi lại API phải trả 401. Có 8 lượt thử mỗi IP mỗi 15 phút; sau đó bị giới hạn. Trong thử nghiệm không nhập sai quá nhiều.
+- Dữ liệu từ V12 giữ nguyên. Trong app, mục Riêng tư > Lưu nhật ký trên tài khoản: bật khi Khuê Nhã đồng ý. Thiết bị thứ hai nếu đã có bản trên server: dùng Xem bản đã lưu, xác nhận tải và giữ bản cục bộ dự phòng. Không ghi đè bản cũ bừa bãi. Khi đồng bộ đã bật, app kiểm tra lại khi mở/trở lại tab và ghi có kiểm soát phiên bản.
+- Không xóa localStorage tự động khi đăng xuất để tránh mất ghi chú chưa đồng bộ. Không sử dụng máy công cộng; muốn xóa bản trên máy thì tải bản sao trước rồi xóa dữ liệu trang web qua trình duyệt. Hai account đều được toàn quyền đọc/sửa cùng một nhật ký.
+- HTTPS lỗi ngay sau đổi subdomain: đợi certificate; đừng hạ HTTPS.
+- Nếu chưa chạy auth:setup hoặc migration, login không hoạt động (fail closed).
 
-## 8. Chi phí và phiên bản
-
-Workers Free + D1 Free + Access Free + GitHub Private; trong hạn mức miễn phí. GitHub Actions sử dụng quota của tài khoản, nên không tăng plan khi chưa cần. Node 24, Wrangler dòng 4 (npx tải bản 4 phù hợp, không khóa toàn bộ cây dependency). Không cần VPS, domain trả phí hay AI API.
-
-Tài liệu Cloudflare:
-- https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/
-- https://developers.cloudflare.com/workers/wrangler/configuration/
-- https://developers.cloudflare.com/d1/reference/migrations/
-- https://developers.cloudflare.com/workers/configuration/cloudflare-access/
+## Phát triển
+`npm test`: build + kiểm tra bằng Node 24/SQLite thực trong bộ nhớ, không đụng production. Kiểm tra dữ liệu cũ, xung đột phiên bản, session, hết hạn, CSRF, giới hạn đăng nhập, quyền truy cập API, asset riêng tư. `npm run dev`: preview UI local tại http://127.0.0.1:4173/login.html; backend preview tắt. Không dùng dev server để lưu dữ liệu riêng tư thật.
+Chưa xác nhận trên account Cloudflare thật; cần kiểm tra smoke test sau deploy. Cloudflare Free có giới hạn; không tự nâng gói.

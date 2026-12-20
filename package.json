@@ -1,6 +1,6 @@
 {
   "name": "our-grand-line",
-  "version": "12.0.0",
+  "version": "13.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -17,6 +17,7 @@
     "deploy": "npm test && npm run db:check && npm run deploy:checked",
     "deploy:checked": "npx --yes wrangler@4 deploy --config wrangler.jsonc --keep-vars",
     "cf:versions": "npx --yes wrangler@4 deployments list --config wrangler.jsonc",
-    "db:check": "node scripts/check-migrations.mjs"
+    "db:check": "node scripts/check-migrations.mjs",
+    "auth:setup": "node scripts/setup-auth.mjs"
   }
 }

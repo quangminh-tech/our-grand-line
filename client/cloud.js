@@ -17,6 +17,7 @@ function cloudSettings(){
 async function cloudRequest(method,data){
  const response=await fetch('/api/diary',{method,credentials:'same-origin',cache:'no-store',...(data?{headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
  let payload={};try{payload=await response.json()}catch{}
+ if(response.status===401){location.replace('/login.html');throw Error('Phiên đăng nhập đã hết hạn.')}
  if(!response.ok){const error=new Error(payload.error||'CSDL chưa truy cập được');error.status=response.status;throw error}return payload;
 }
 function cloudQueue(){
@@ -95,6 +96,7 @@ async function cloudInitialize(){
  if(cloudReady&&cloudState.dirty&&!cloudConflict)cloudFlush();
 }
 document.addEventListener('DOMContentLoaded',()=>{updateCloudBadge();if(cloudState.enabled)cloudInitialize()});
+window.addEventListener('focus',()=>{if(cloudState.enabled&&!cloudConflict&&!cloudBusy)cloudInitialize()});
 window.addEventListener('online',()=>{if(cloudState.enabled&&!cloudConflict)cloudInitialize()});
 
 function accountConsentNudge(){
