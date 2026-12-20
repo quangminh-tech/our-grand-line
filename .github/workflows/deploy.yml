@@ -1,0 +1,47 @@
+name: Deploy Cloudflare
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      apply_migrations:
+        description: 'Áp dụng migration D1 đã được duyệt (không dùng nếu chỉ sửa giao diện)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: our-grand-line-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.ENABLE_AUTO_DEPLOY == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate and build
+        run: npm test
+      - name: Generate local Wrangler configuration
+        env:
+          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+        run: npm run configure -- --ci
+      - name: Check existing D1 and apply reviewed migrations if requested
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          APPLY_MIGRATIONS: ${{ github.event_name == 'workflow_dispatch' && inputs.apply_migrations }}
+        run: |
+          npm run db:status
+          if [ "$APPLY_MIGRATIONS" = "true" ]; then
+            npm run db:migrate
+          fi
+          npm run db:check
+      - name: Deploy to existing Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run deploy:checked
