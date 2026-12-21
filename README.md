@@ -1,3 +1,43 @@
+# Our Grand Line V17 — Hai popup độc lập
+
+## Nâng cấp từ V16
+
+1. Giữ nguyên repository, Worker, database D1, domain và tài khoản đang dùng. Sao lưu D1 trước khi áp dụng migration.
+2. Giải nén ZIP rồi chép đè nội dung thư mục V17 vào repo hiện tại; không xóa .git, wrangler.jsonc, các secrets hoặc database. Ví dụ từ Terminal tại thư mục repo:
+   ```bash
+   rsync -av --exclude='.git' "$HOME/Downloads/Our-Grand-Line-V17/" ./
+   npm test
+   ```
+3. GitHub Desktop: commit với tên `Release V17 - Independent login greetings and event cards`, rồi Push origin.
+4. Vào GitHub Actions > Deploy Cloudflare > Run workflow > nhánh main > tick **apply_migrations** > Run workflow. Chờ xanh.
+   - V17 thêm 0004_entry_greetings.sql (hai bảng độc lập mới). Nếu chưa lên V16, workflow chạy cả migration 0003 còn thiếu. Các migration 0000–0003 y nguyên.
+   - Auto-deploy khi push có thể báo thiếu migration; chạy thủ công bước trên để áp dụng đúng quy trình. Không cần tạo DB mới, không chạy auth:setup.
+5. Mở URL Worker hiện tại, Ctrl/Cmd+Shift+R. Đăng nhập bằng tài khoản Quang Minh để chỉnh, tài khoản Khuê Nhã để kiểm tra.
+6. Nếu PUSH_VAPID đã tạo từ V16: **không chạy push:setup lại**. Nếu chưa tạo: làm theo mục thông báo V16 bên dưới (configure, cf:login nếu cần, push:setup một lần). Nhã cần đồng ý quyền trên thiết bị để nhận thông báo khi đóng app.
+
+## Hai popup, hai luồng riêng
+
+### Popup 1 – Lời chúc tự động khi vào app
+- Chỉ xuất hiện trên tài khoản Khuê Nhã. Mặc định một lần mỗi phiên đăng nhập mới: reload trong cùng phiên không mở lại. Tài khoản Quang Minh không nhận popup này.
+- Có 25 mẫu mặc định, năm nhóm: sáng, trưa/chiều, tối, đầu tuần, đầu tháng. Theo giờ Việt Nam; ngày 1 ưu tiên đầu tháng, thứ Hai ưu tiên đầu tuần. Mẫu luân phiên theo ngày/tuần/tháng. Các lời chúc cùng ngày và cùng nhóm nhất quán.
+- Tần suất chọn mỗi lần đăng nhập mới, một lần mỗi ngày hoặc một lần mỗi buổi khi vào app (không tự bật khi đang dùng qua khung giờ). Không tạo thiệp sự kiện hoặc thông báo hệ điều hành.
+- Quang Minh: Cài đặt > Lời chúc tự động. Bật/tắt popup 1, đổi tần suất, xem trước, thêm/xóa/sửa từng mẫu, phục hồi mẫu mặc định theo nhóm. Tối đa 10 mẫu/nhóm, tối thiểu 1. Bấm Lưu để cập nhật trên D1. Các cài đặt chỉ có owner được đọc/ghi ở API.
+- Quyền hiển thị được ghi một lần khi hệ thống cấp lời chúc, không phải xác nhận đã đọc; nếu mất mạng đúng lúc nhận phản hồi có thể bỏ qua lời chúc đó. Không ghi vào nhật ký chung.
+
+### Popup 2 – Thiệp sự kiện
+- Quang Minh: Cài đặt > Thiệp sự kiện. Tất cả thiệp cũ, lịch lặp, lịch sử đọc và tin nhắn được giữ nguyên.
+- Nếu có cả hai: tự mở popup 1 trước; sau khi đóng sẽ mở phong bì popup 2; Nhã bấm Mở thiệp của anh để đọc. Không chồng hai dialog. Đóng / Để sau không đánh dấu đã đọc; chỉ nút Đã đọc mới lưu trạng thái.
+- Thiệp đã đến hạn vẫn xem được ở hộp thư. Có thể tắt riêng tự động hiện popup 2 và tắt riêng Web Push (không xóa thiệp). Lịch gửi thiệp vẫn thuộc quản trị thiệp sự kiện.
+- Lời chúc đăng nhập không phát thông báo điện thoại. Chỉ thiệp sự kiện đến hạn mới có Web Push, nếu Nhã cho phép và chủ tài khoản bật. Cron kiểm tra 5 phút/lần, không bảo đảm đến đúng từng phút.
+- Thông báo không chứa nội dung thư trên màn hình khóa; mở app để xem.
+
+## Kiểm thử
+`npm test` kiểm thử migration, quyền hai tài khoản, chống gửi hoặc hiển thị lặp, chọn lời chúc theo lịch Việt Nam, chỉnh sửa cấu hình có kiểm tra version, không trộn popup, hiệu lực tắt popup/push và VAPID mô phỏng. Test luồng client sử dụng DOM mô phỏng; chưa xác minh ảnh render trên trình duyệt thật hoặc gửi Web Push đến iPhone thật. Cần smoke test sau khi deploy.
+
+---
+
+## Tài liệu V16 và trước đó (tham khảo, không cài lại tài khoản)
+
 # Our Grand Line V16 — Lời chúc theo dịp và popup mới
 
 ## Cập nhật từ V15 (giữ nguyên dữ liệu)

@@ -33,7 +33,7 @@ async function pushDueLetters(env,now=Date.now()){
  const c=pushConfig(env),cfg=users(env),recipient=cfg?.users.find(u=>u.email!==LETTER_OWNER);
  if(!c||!recipient||!cfg.users.some(u=>u.email===LETTER_OWNER))return;
  const {results:subs}=await env.DB.prepare('SELECT * FROM letter_push_subscriptions WHERE recipient=? AND credential_id=? LIMIT 5').bind(recipient.email,await digest(recipient.hash)).all();
- if(!subs.length)return;
+ if(!subs.length||!(await getGreetingSettings(env)).config.eventPush)return;
  const {results:rows}=await env.DB.prepare('SELECT * FROM surprise_letters WHERE sender=? AND recipient=? AND due_at<=? ORDER BY due_at DESC LIMIT 200').bind(LETTER_OWNER,recipient.email,now).all();
  const pending=rows.map(r=>({id:r.id,occurrence:letterOccurrence(r,now)})).filter((l,i)=>l.occurrence!==null&&rows[i].opened_occurrence<l.occurrence);
  if(!pending.length)return;

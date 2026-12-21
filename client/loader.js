@@ -7,7 +7,7 @@
     if(closing||!splash)return;
     closing=true;
     const delay=reduce?0:Math.max(0,850-(performance.now()-start));
-    setTimeout(()=>{splash.classList.add('is-ready');setTimeout(()=>{splash.hidden=true},260)},delay);
+    setTimeout(()=>{splash.classList.add('is-ready');setTimeout(()=>{splash.hidden=true;document.dispatchEvent(new Event('voyage:ready'))},260)},delay);
   }
   if(document.readyState==='complete')finish();
   else window.addEventListener('load',finish,{once:true});

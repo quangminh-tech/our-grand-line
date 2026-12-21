@@ -55,7 +55,7 @@ async function lettersApi(request,env,cfg,identity,path){
    return json({letters:results.map(r=>letterView(r,now,true))});
   }
   const {results}=await env.DB.prepare('SELECT * FROM surprise_letters WHERE sender=? AND recipient=? AND due_at<=? ORDER BY due_at ASC').bind(LETTER_OWNER,identity.email,now).all();
-  return json({letters:results.map(r=>letterView(r,now)).sort((a,b)=>Number(b.occasion==='welcome')-Number(a.occasion==='welcome')||a.occurrence-b.occurrence)});
+  return json({eventPopup:(await getGreetingSettings(env)).config.eventPopup,letters:results.map(r=>letterView(r,now)).sort((a,b)=>Number(b.occasion==='welcome')-Number(a.occasion==='welcome')||a.occurrence-b.occurrence)});
  }
  if(!safePost(request))return json({error:'Yêu cầu không hợp lệ.'},403);
  const input=await readLetterInput(request);

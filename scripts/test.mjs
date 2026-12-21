@@ -119,6 +119,46 @@ assert.equal((await ownerLetter({...form,title:'Weekly',repeat:'weekly',occasion
 assert.equal((await ownerLetter({...form,title:'Welcome',repeat:'once',occasion:'welcome',sendNow:true})).status,200);
 assert.equal((await (await call(inbox,'GET',recipientCookie)).json()).letters[0].occasion,'welcome');
 assert.equal((await (await call('/api/auth/me','GET',ownerCookie)).json()).name,'Quang Minh');
+// Independent entry popup: owner-only configuration, recipient-only atomic claims.
+const gm='/api/greetings/manage',ge='/api/greetings/entry';
+assert.equal((await call(gm)).status,401);
+assert.equal((await call(gm,'GET',recipientCookie)).status,403);
+assert.equal((await call(ge,'POST',ownerCookie,{action:'claim'})).status,403);
+assert.equal((await call(ge,'GET',recipientCookie)).status,403);
+assert.equal((await call(ge,'POST',recipientCookie,{action:'claim'},{Origin:'https://evil.test'})).status,403);
+const settings=await(await call(gm,'GET',ownerCookie)).json();
+assert.equal(settings.revision,0);assert.equal(settings.config.frequency,'login');
+assert.equal(Object.values(settings.config.messages).flat().length,25);
+const oldCount=sql.prepare('SELECT COUNT(*) n FROM surprise_letters').get().n;
+const claimed=await Promise.all([call(ge,'POST',recipientCookie,{action:'claim'}),call(ge,'POST',recipientCookie,{action:'claim'})]);
+const claims=await Promise.all(claimed.map(r=>r.json()));
+assert.equal(claims.filter(r=>r.greeting).length,1);
+assert.equal((await(await call(ge,'POST',recipientCookie,{action:'claim'})).json()).greeting,null);
+assert.equal(sql.prepare('SELECT COUNT(*) n FROM surprise_letters').get().n,oldCount);
+const token2='b'.repeat(64);
+sql.prepare('INSERT INTO auth_sessions(token_hash,email,credential_id,expires_at) VALUES(?,?,?,?)').run(await hash(token2),configs[1].email,await hash(configs[1].hash),Date.now()+86400000);
+const freshCookie='__Host-grandline='+token2;
+assert.ok((await(await call(ge,'POST',freshCookie,{action:'claim'})).json()).greeting);
+const updated=structuredClone(settings.config);updated.frequency='daily';updated.eventPopup=false;
+assert.equal((await call(gm,'POST',recipientCookie,{action:'save',config:updated,revision:0})).status,403);
+assert.equal((await call(gm,'POST',ownerCookie,{action:'save',config:updated,revision:0},{Origin:'https://evil.test'})).status,403);
+assert.equal((await call(gm,'POST',ownerCookie,{action:'save',config:{...updated,frequency:'fake'},revision:0})).status,400);
+assert.equal((await call(gm,'POST',ownerCookie,{action:'save',config:updated,revision:0})).status,200);
+assert.equal((await call(gm,'POST',ownerCookie,{action:'save',config:updated,revision:0})).status,409);
+assert.ok((await(await call(ge,'POST',recipientCookie,{action:'claim'})).json()).greeting);
+assert.equal((await(await call(ge,'POST',freshCookie,{action:'claim'})).json()).greeting,null);
+const pausedInbox=await(await call(inbox,'GET',recipientCookie)).json();
+assert.equal(pausedInbox.eventPopup,false);assert.ok(pausedInbox.letters.length>0);
+updated.entryEnabled=false;updated.eventPopup=true;
+assert.equal((await call(gm,'POST',ownerCookie,{action:'save',config:updated,revision:1})).status,200);
+assert.equal((await(await call(ge,'POST',freshCookie,{action:'claim'})).json()).greeting,null);
+assert.equal((await(await call(inbox,'GET',recipientCookie)).json()).eventPopup,true);
+assert.equal(sql.prepare('SELECT COUNT(*) n FROM surprise_letters').get().n,oldCount);
+vm.runInContext(readFileSync('worker/greetings.js','utf8'),scheduleCtx);
+for(const [date,group] of [['2026-12-01T20:00:00+07:00','month'],['2026-12-21T08:00:00+07:00','week'],['2026-12-22T08:00:00+07:00','morning'],['2026-12-22T12:00:00+07:00','noon'],['2026-12-22T19:00:00+07:00','evening']]){
+ assert.equal(vm.runInContext('greetingPick(GREETING_DEFAULTS,Date.parse('+JSON.stringify(date)+')).group',scheduleCtx),group);
+}
+console.log('PASS: separate login greeting claims, per-login/per-day dedupe, time grouping, owner-only settings, stale revision and event toggle');
 const pushPath='/api/letters/push', endpoint='https://web.push.apple.com/test-push';
 assert.equal((await call(pushPath,'GET',ownerCookie)).status,403);
 assert.equal((await call(pushPath,'GET')).status,401);
@@ -134,6 +174,10 @@ try{
  globalThis.fetch=async(url,opts)=>{sends++;assert.equal(url,endpoint);assert.equal(opts.body,undefined);assert.equal(opts.redirect,'error');const jwt=opts.headers.Authorization.split(' ')[1].split(',')[0].slice(2),[h,p,sig]=jwt.split('.');assert.equal(JSON.parse(Buffer.from(p,'base64url')).aud,new URL(endpoint).origin);assert.ok(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pair.publicKey,Buffer.from(sig,'base64url'),Buffer.from(h+'.'+p)));return new Response(null,{status:201})};
  let job;await worker.scheduled({},runtime,{waitUntil(p){job=p}});await job;assert.equal(sends,1);assert.ok(sql.prepare('SELECT COUNT(*) n FROM letter_push_receipts').get().n>=2);
  sql.prepare('UPDATE letter_push_subscriptions SET last_attempt=0').run();
+ await worker.scheduled({},runtime,{waitUntil(p){job=p}});await job;assert.equal(sends,1);
+ updated.eventPush=false;
+ assert.equal((await call(gm,'POST',ownerCookie,{action:'save',config:updated,revision:2})).status,200);
+ sql.prepare('DELETE FROM letter_push_receipts').run();sql.prepare('UPDATE letter_push_subscriptions SET last_attempt=0').run();
  await worker.scheduled({},runtime,{waitUntil(p){job=p}});await job;assert.equal(sends,1);
 }finally{globalThis.fetch=realFetch}
 assert.equal((await call(pushPath,'POST',recipientCookie,{action:'disable',endpoint})).status,200);

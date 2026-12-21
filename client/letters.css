@@ -66,3 +66,34 @@ dialog.letter-dialog.letter-reader{overflow:hidden;max-height:calc(100dvh - 24px
 @media(max-width:520px){dialog.letter-dialog{max-width:calc(100vw - 16px);border-radius:18px}.letter-reader .letter-paper{margin:10px 10px 0;padding:18px 17px 27px}.letter-reader .letter-message{line-height:1.65}.letter-reader .letter-card-footer{padding:9px 10px max(9px,env(safe-area-inset-bottom))}.letter-reader .letter-card-footer small{font-size:10px}.letter-reader .letter-art{height:104px}.letter-reader .letter-art img{width:140px}}
 
 .letter-preset{display:flex;align-items:end;gap:10px}.letter-preset label{flex:1;min-width:0}.letter-preset button{min-height:42px}
+
+/* V17: two visibly distinct experiences, using the same accessible dialog frame. */
+.greeting-owner-actions{display:flex;margin-left:auto;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.greeting-owner-actions button{margin:0}
+.login-greeting{--letter-accent:#386c66;--letter-paper:#f8fbf5;--letter-edge:#cfe2d9;color:#304a42}
+.login-greeting.greeting-gold{--letter-accent:#966538;--letter-paper:#fff8e8;--letter-edge:#ead6b1}
+.login-greeting.greeting-night{--letter-accent:#536687;--letter-paper:#f3f4fa;--letter-edge:#d4d9ec}
+.greeting-landscape{height:155px;display:grid;place-items:center;background:linear-gradient(180deg,#e5f3e64d,#f8fbf577),url('island.webp') center 48%/cover;border-bottom:1px solid var(--letter-edge);position:relative}
+.greeting-night .greeting-landscape{background:linear-gradient(135deg,#314b7988,#77739f66),url('island.webp') center/cover}
+.greeting-gold .greeting-landscape{background:linear-gradient(135deg,#f2bd6588,#fff5d444),url('island.webp') center/cover}
+.greeting-sun{width:64px;height:64px;background:#fffdf1e6;border-radius:50%;display:grid;place-items:center;font-size:38px;box-shadow:0 5px 35px #fff7c9a0}
+.greeting-copy{padding:22px 30px 12px;text-align:center;overflow-wrap:anywhere}
+.greeting-copy h2{font-family:Georgia,serif;font-size:clamp(24px,5vw,34px);color:var(--letter-accent);line-height:1.25;margin:8px 0 14px}
+.greeting-date{font-size:13px;color:var(--letter-accent);margin:0;text-transform:capitalize}
+.greeting-message{font-size:16px;line-height:1.7;white-space:pre-wrap;margin:0;color:#40534b}
+.greeting-signature{font-family:Georgia,serif;color:var(--letter-accent);font-style:italic;margin:18px 0 0;line-height:1.5}
+.login-greeting .letter-primary{background:var(--letter-accent);min-width:200px}
+.event-envelope .greeting-copy h2{color:var(--letter-accent)}
+.event-cover-art{height:178px;display:grid;place-items:center;background:radial-gradient(ellipse,#fffdf8,#f4d9d4)}
+.event-cover-art img{width:240px;max-width:85%;height:auto;mix-blend-mode:multiply;border-radius:16px}
+.greeting-settings-box{border:1px solid #e4dfd3;border-radius:14px;padding:12px 14px;background:#faf7ef;display:grid;gap:12px}
+.greeting-admin-form .greeting-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e5e1d9}
+.greeting-option span{display:grid;gap:4px}
+.greeting-option small{font-weight:400;color:#69796e;line-height:1.4}
+.greeting-admin-form .greeting-option input{width:22px;height:22px;accent-color:#427d70;flex:none}
+.greeting-library-heading{display:grid;gap:3px}.greeting-library-heading h3{margin:0;color:#345951;font-size:18px}.greeting-library-heading small{color:#718078}
+.greeting-tabs{display:flex;gap:6px;flex-wrap:wrap}.greeting-tabs button{font-size:12px;padding:8px 10px}
+.greeting-edit-card{border:1px solid #e4dfd3;border-radius:13px;padding:12px;display:grid;gap:10px;background:#fffefa}
+.greeting-edit-actions,.greeting-savebar{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.greeting-savebar{position:sticky;bottom:0;background:#fffdf8;padding:10px 0;z-index:2;border-top:1px solid #e4dfd3}
+@media(max-width:520px){.greeting-owner-actions{width:100%;margin:0}.greeting-owner-actions button{flex:1;min-width:130px}.greeting-copy{padding:17px 18px 8px}.greeting-landscape{height:115px}.event-cover-art{height:135px}.event-cover-art img{width:185px}.greeting-savebar button{flex:1}}

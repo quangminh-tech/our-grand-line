@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {test} from 'node:test';
+import vm from 'node:vm';
+test('login greeting opens first, then event envelope, no simultaneous dialog or repeat',async()=>{
+ const dialog={open:false,classList:{toggle(){}},showModal(){this.open=true},close(){this.open=false}};
+ const content={innerHTML:'',querySelector(){return null},scrollTop:0};
+ const document={visibilityState:'visible',addEventListener(){},querySelector(sel){return sel==='dialog[open]'&&dialog.open?dialog:null},getElementById(id){return id==='letterDialog'?dialog:id==='letterContent'?content:id==='voyage-loader'?{hidden:true}:null}};
+ const ctx=vm.createContext({document,console,Date,setTimeout,clearTimeout,matchMedia:()=>({matches:false}),voyagePrefs:{motion:false},esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')});
+ vm.runInContext(readFileSync('client/letters.js','utf8')+'\n'+readFileSync('client/greetings.js','utf8'),ctx);
+ vm.runInContext(`letterAccount={email:'recipient',canManageLetters:false};resetEntryGreeting(letterAccount);letterInbox=[{id:'a',occurrence:1,title:'Event <script>',message:'Hello',theme:'rose',read:false}];greetingRequest=async()=>({greeting:{title:'Daily',message:'Good morning',group:'morning',date:'2026-12-22'}});maybeShowLetter()`,ctx);
+ assert.equal(dialog.open,false);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(vm.runInContext('letterViewMode',ctx),'entry');
+ assert.match(content.innerHTML,/Bắt đầu hải trình/);
+ assert.doesNotMatch(content.innerHTML,/Event/);
+ vm.runInContext('maybeShowLetter()',ctx);assert.match(content.innerHTML,/Daily/);
+ dialog.close();vm.runInContext('maybeShowLetter()',ctx);
+ assert.equal(vm.runInContext('letterViewMode',ctx),'event-cover');assert.match(content.innerHTML,/Mở thiệp của anh/);assert.match(content.innerHTML,/Event &lt;script>/);
+ vm.runInContext("letterModal(letterCardMarkup(letterActive),'recipient')",ctx);
+ assert.match(content.innerHTML,/Đã đọc/);assert.match(content.innerHTML,/Quang Minh/);
+ dialog.close();vm.runInContext('maybeShowLetter()',ctx);assert.equal(dialog.open,false);
+ vm.runInContext('eventPopupEnabled=false;letterDismissed.clear();maybeShowLetter()',ctx);assert.equal(dialog.open,false);
+});

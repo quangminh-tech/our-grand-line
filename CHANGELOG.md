@@ -1,3 +1,10 @@
+## V17
+- Independent entry greeting popup, default once per login session, configurable daily/per-period frequency.
+- 25 Vietnamese time-aware editable templates and owner-only settings with stale revision guard.
+- Event envelope opens after login greeting; explicit read, no duplicate dialogs; event popup and push switches independent.
+- Additive 0004 migration; existing letters, D1 diary, accounts and credentials unchanged.
+- Tests cover independent claims, config access, concurrent dedupe, ordering and push pause.
+
 ## V16
 - Reader popup separates scrollable card from fixed close and action controls.
 - Correct Quang Minh signature and account display; legacy finance keys preserved.

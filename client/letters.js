@@ -1,4 +1,5 @@
 /* Cards use the separate authenticated API. No draft or future card is cached locally. */
+let eventPopupEnabled=true;
 let letterAccount=null,letterInbox=[],letterManaged=[],letterViewMode='',letterActive=null,letterDraft=null,letterBusy=false,letterPolling=false,letterDismissed=new Set();
 const canOpenLetters=()=>letterAccount?.canManageLetters===true;
 const letterRepeatNames={once:'Một lần',weekly:'Hằng tuần',monthly:'Hằng tháng',yearly:'Hằng năm'};
@@ -10,7 +11,7 @@ const letterLocal=ms=>new Date(ms+7*3600000).toISOString().slice(0,16);
 const letterDateLabel=ms=>new Date(ms).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'short',timeStyle:'short'});
 const letterKey=l=>l.id+':'+l.occurrence;
 function lettersAccountChanged(identity){
- if(letterAccount?.email!==identity?.email){letterInbox=[];letterManaged=[];letterDraft=null;letterDismissed.clear();letterActive=null;if(letterDialog()?.open)letterDialog().close()}
+ if(letterAccount?.email!==identity?.email){resetEntryGreeting(identity);eventPopupEnabled=true;letterInbox=[];letterManaged=[];letterDraft=null;letterDismissed.clear();letterActive=null;if(letterDialog()?.open)letterDialog().close()}
  const wasOwner=canOpenLetters();letterAccount=identity;
  if((wasOwner!==canOpenLetters()||identity)&&typeof page!=='undefined'&&page==='settings')render();
  updateLetterBadge();
@@ -29,7 +30,7 @@ function updateLetterBadge(){
 }
 function letterModal(html,mode){
  letterViewMode=mode;letterContent().innerHTML=html;
- letterDialog().classList.toggle('letter-reader',['recipient','preview','view'].includes(mode));
+ letterDialog().classList.toggle('letter-reader',['recipient','preview','view','entry','entry-preview','event-cover'].includes(mode));
  letterContent().scrollTop=0;
  letterContent().querySelector('.letter-scroll')?.scrollTo(0,0);
  if(!letterDialog().open)letterDialog().showModal();
@@ -45,16 +46,22 @@ function letterCardMarkup(l,preview=false){
  const motion=!(matchMedia('(prefers-reduced-motion: reduce)').matches||voyagePrefs.motion===false);
  return '<article class="romantic-letter letter-theme-'+theme+'"><div class="letter-reader-top"><span>💌 '+(preview?'Xem trước':'Thiệp dành cho em')+'</span><button type="button" class="letter-close" aria-label="Đóng thiệp" data-letter-action="close" autofocus>×</button></div><div class="letter-scroll"><div class="letter-art"><img src="'+(motion?'letter-love.gif':'letter-still.png')+'" alt="" width="240" height="142"><span class="letter-heart heart-one" aria-hidden="true">♡</span><span class="letter-heart heart-two" aria-hidden="true">♡</span></div><div class="letter-paper"><p class="letter-to">Gửi Khuê Nhã</p><h2'+' id="letterDialogTitle"'+'>'+esc(l.title)+'</h2><div class="letter-message">'+esc(l.message)+'</div><div class="letter-signature"><span>Thương em,</span><strong>Quang Minh</strong></div><div class="letter-seal" aria-hidden="true">♥</div></div></div><div class="letter-card-footer">'+(preview?letterButton('Quay lại soạn thiệp','back-compose','letter-secondary'):letterButton(l.read?'Đóng thiệp':'Đã đọc · đóng thiệp',l.read?'close':'read')+(l.read?'':letterButton('Để sau','later','letter-secondary')))+'<small>'+ (preview?'Bản xem trước · chưa gửi':l.read?'Thiệp đã đọc':'Xác nhận Đã đọc để lưu trạng thái cho người gửi.')+'</small></div></article>';
 }
-function showRecipientLetter(l){letterActive=l;letterDismissed.add(letterKey(l));letterModal(letterCardMarkup(l),'recipient')}
+function eventCoverMarkup(l){
+ return '<article class="romantic-letter event-envelope"><div class="letter-reader-top"><span>💌 Thiệp sự kiện</span><button type="button" class="letter-close" aria-label="Đóng" data-letter-action="close" autofocus>×</button></div><div class="letter-scroll"><div class="event-cover-art"><img src="'+(voyagePrefs.motion===false||matchMedia('(prefers-reduced-motion: reduce)').matches?'letter-still.png':'letter-love.gif')+'" alt=""></div><div class="greeting-copy"><p class="letter-to">Gửi Khuê Nhã</p><h2 id="letterDialogTitle">Em có một món quà từ anh!</h2><p class="greeting-message">'+esc(l.title)+'</p><p class="greeting-signature">Quang Minh</p></div></div><div class="letter-card-footer">'+letterButton('Mở thiệp của anh','reveal-event')+letterButton('Để sau','later','letter-secondary')+'</div></article>';
+}
+function showRecipientLetter(l){letterActive=l;letterDismissed.add(letterKey(l));letterModal(l.read?letterCardMarkup(l):eventCoverMarkup(l),l.read?'recipient':'event-cover')}
+
 function maybeShowLetter(){
- if(!letterAccount||canOpenLetters()||document.visibilityState==='hidden'||document.querySelector('dialog[open]')||document.getElementById('voyage-loader')?.hidden===false)return;
+ if(!letterAccount||canOpenLetters()||letterBusy||document.visibilityState==='hidden'||document.querySelector('dialog[open]')||document.getElementById('voyage-loader')?.hidden===false)return;
+ if(advanceEntryGreeting())return;
+ if(!eventPopupEnabled)return;
  const l=letterInbox.find(l=>!l.read&&!letterDismissed.has(letterKey(l)));if(l)showRecipientLetter(l);
 }
 async function pollLetters(manual=false){
  if(!letterAccount||canOpenLetters()||letterPolling||(!manual&&document.visibilityState==='hidden'))return;
  const email=letterAccount.email;letterPolling=true;
- try{const result=await letterReq('inbox');if(letterAccount?.email!==email)return;letterInbox=result.letters||[];updateLetterBadge();if(!manual)maybeShowLetter()}
- catch(e){if(manual)toast(e.message)}
+ try{const result=await letterReq('inbox');if(letterAccount?.email!==email)return;letterInbox=result.letters||[];eventPopupEnabled=result.eventPopup!==false;updateLetterBadge();if(!manual)maybeShowLetter()}
+ catch(e){if(manual)toast(e.message);else maybeShowLetter()}
  finally{letterPolling=false}
 }
 function showLetterInbox(){
@@ -63,13 +70,13 @@ function showLetterInbox(){
 }
 async function showLetterManager(){
  if(!canOpenLetters())return;
- letterModal(letterHeader('Thiệp bí mật','Chỉ Quang Minh có quyền soạn và hẹn gửi.')+'<p class="letter-empty">Đang tải…</p>','manage');
+ letterModal(letterHeader('Thiệp sự kiện','Chỉ Quang Minh có quyền soạn và hẹn gửi.')+'<p class="letter-empty">Đang tải…</p>','manage');
  try{const result=await letterReq('manage');if(!canOpenLetters()||letterViewMode!=='manage'||!letterDialog().open)return;letterManaged=result.letters||[];renderLetterManager()}
  catch(e){if(letterDialog().open&&letterViewMode==='manage')letterContent().innerHTML=letterHeader('Thiệp bí mật')+'<p class="letter-error">'+esc(e.message)+'</p>'+letterButton('Thử lại','manage')}
 }
 function renderLetterManager(){
  const pending=letterManaged.filter(l=>l.occurrence===null).length,unread=letterManaged.filter(l=>l.occurrence!==null&&!l.read).length;
- letterModal(letterHeader('Thiệp bí mật','Viết những điều muốn gửi bất ngờ cho em.')+'<div class="letter-admin-bar"><div><strong>'+pending+'</strong><small>Đang hẹn</small></div><div><strong>'+unread+'</strong><small>Đến giờ · chưa đọc</small></div>'+letterButton('+ Soạn thiệp','new')+'</div><div class="letter-list">'+(letterManaged.length?letterManaged.map(l=>'<article class="letter-admin-item"><div class="letter-list-icon">💌</div><div class="letter-admin-summary"><strong>'+esc(l.title)+'</strong><small>'+letterDateLabel(l.dueAt)+(l.repeat!=='once'?' · '+letterRepeatNames[l.repeat]:'')+' · '+letterOccasionNames[l.occasion||'custom']+'</small>'+(l.nextAt&&l.occurrence!==null?'<small>Tiếp theo: '+letterDateLabel(l.nextAt)+'</small>':'')+'<span class="letter-status '+(l.occurrence===null?'pending':l.read?'read':'new')+'">'+(l.occurrence===null?'Đang hẹn':l.read?'Đã đọc':'Đến giờ · chưa đọc')+'</span></div><div class="letter-admin-actions">'+letterButton(l.editable?'Sửa':'Xem','edit','letter-secondary',l.id)+letterButton('Xóa','delete','letter-danger',l.id)+'</div></article>').join(''):'<p class="letter-empty">Chưa có thiệp. Soạn tấm thiệp đầu tiên cho em nhé.</p>')+'</div><p class="letter-hint">Thiệp tự hiện lần lượt khi Nhã mở app. Nếu Nhã đã bật thông báo điện thoại, hệ thống cũng gửi lời nhắc khi app đóng.</p>','manage');
+ letterModal(letterHeader('Thiệp sự kiện','Hẹn gửi những bất ngờ dành riêng cho em.')+'<div class="letter-admin-bar"><div><strong>'+pending+'</strong><small>Đang hẹn</small></div><div><strong>'+unread+'</strong><small>Đến giờ · chưa đọc</small></div>'+letterButton('+ Soạn thiệp','new')+'</div><div class="letter-list">'+(letterManaged.length?letterManaged.map(l=>'<article class="letter-admin-item"><div class="letter-list-icon">💌</div><div class="letter-admin-summary"><strong>'+esc(l.title)+'</strong><small>'+letterDateLabel(l.dueAt)+(l.repeat!=='once'?' · '+letterRepeatNames[l.repeat]:'')+' · '+letterOccasionNames[l.occasion||'custom']+'</small>'+(l.nextAt&&l.occurrence!==null?'<small>Tiếp theo: '+letterDateLabel(l.nextAt)+'</small>':'')+'<span class="letter-status '+(l.occurrence===null?'pending':l.read?'read':'new')+'">'+(l.occurrence===null?'Đang hẹn':l.read?'Đã đọc':'Đến giờ · chưa đọc')+'</span></div><div class="letter-admin-actions">'+letterButton(l.editable?'Sửa':'Xem','edit','letter-secondary',l.id)+letterButton('Xóa','delete','letter-danger',l.id)+'</div></article>').join(''):'<p class="letter-empty">Chưa có thiệp. Soạn tấm thiệp đầu tiên cho em nhé.</p>')+'</div><p class="letter-hint">Thiệp hiện sau lời chúc đăng nhập nếu Popup 2 đang bật. Thông báo điện thoại tùy cài đặt và quyền của Nhã.</p>','manage');
 }
 function defaultLetter(){return {id:'',title:'',message:'',theme:'rose',repeat:'once',occasion:'custom',schedule:letterLocal(Date.now()+5*60000)}}
 function captureLetterForm(){const f=document.getElementById('letterForm');if(!f)return;letterDraft={...letterDraft,...Object.fromEntries(new FormData(f))}}
@@ -90,13 +97,15 @@ async function saveLetter(sendNow=false){
 }
 async function readActiveLetter(){
  if(!letterActive||letterBusy||canOpenLetters())return;const l=letterActive;letterBusy=true;
- try{await letterReq('inbox',{action:'read',id:l.id,occurrence:l.occurrence});letterInbox=letterInbox.map(x=>letterKey(x)===letterKey(l)?{...x,read:true}:x);updateLetterBadge();letterDialog().close();setTimeout(maybeShowLetter,350)}
- catch(e){toast(e.message)}finally{letterBusy=false}
+ try{await letterReq('inbox',{action:'read',id:l.id,occurrence:l.occurrence});letterInbox=letterInbox.map(x=>letterKey(x)===letterKey(l)?{...x,read:true}:x);updateLetterBadge();if(letterActive&&letterKey(letterActive)===letterKey(l)&&letterDialog().open)letterDialog().close()}
+ catch(e){toast(e.message)}finally{letterBusy=false;setTimeout(maybeShowLetter,350)}
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-letter-action]');if(!b)return;
  const action=b.dataset.letterAction,id=b.dataset.letterId;
- if(action==='close'||action==='later'){letterDialog().close();if(action==='close'||action==='later')setTimeout(maybeShowLetter,350);return}
+ if(action==='close'||action==='later'){letterDialog().close();return}
+ if(action==='reveal-event'){if(letterActive&&!canOpenLetters())letterModal(letterCardMarkup(letterActive),'recipient');return}
+ if(action.startsWith('greeting-')){greetingAdminAction(action,id);return}
  if(action==='push-toggle'){toggleGreetingPush();return}
  if(action==='read'){readActiveLetter();return}
  if(action==='open'){const l=letterInbox.find(x=>x.id===id);if(l&&!canOpenLetters())showRecipientLetter(l);return}
@@ -113,8 +122,9 @@ document.addEventListener('click',async e=>{
 document.addEventListener('submit',e=>{if(e.target.id==='letterForm'){e.preventDefault();saveLetter()}});
 document.addEventListener('DOMContentLoaded',()=>{
  document.getElementById('letterInboxBtn')?.addEventListener('click',async()=>{await pollLetters(true);showLetterInbox()});
- letterDialog()?.addEventListener('close',()=>{letterViewMode='';letterActive=null});
- setInterval(()=>pollLetters(),60000);
+ letterDialog()?.addEventListener('close',()=>{if(!letterDialog().open){letterViewMode='';letterActive=null;setTimeout(maybeShowLetter,350)}});
+ document.getElementById('modal')?.addEventListener('close',()=>setTimeout(maybeShowLetter,350));
+ setInterval(()=>{pollLetters();maybeShowLetter()},60000);
  setTimeout(maybeShowLetter,3500);
 });
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollLetters()});
