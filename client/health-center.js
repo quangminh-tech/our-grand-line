@@ -3,7 +3,7 @@ const navGroups=[
  {label:'Tổng quan',icon:0,tabs:[['home','Tổng quan']]},
  {label:'Sức khỏe',icon:3,tabs:[['health','Theo dõi'],['cycle','Chu kỳ'],['nutrition','Ăn uống'],['care','Chăm sóc']]},
  {label:'Hai đứa',icon:1,tabs:[['calendar','Lịch & kỷ niệm'],['journal','Nhật ký'],['profile','Hồ sơ'],['favorites','Sở thích']]},
- {label:'Kế hoạch & quỹ',icon:6,tabs:[['wishlist','Mục tiêu'],['fund','Heo đất']]},
+ {label:'Kế hoạch & quỹ',icon:8,tabs:[['wishlist','Mục tiêu'],['fund','Heo đất']]},
  {label:'Cài đặt',icon:9,tabs:[['settings','Dữ liệu']]}
 ];
 function currentGroup(){return navGroups.find(g=>g.tabs.some(([p])=>p===page))||navGroups[0]}

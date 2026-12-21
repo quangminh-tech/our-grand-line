@@ -1,18 +1,18 @@
 /* Explicit opt-in, serialized writes, revision conflict detection and local-first safety. */
 const CLOUD_KEY='grandline-d1-sync-v1';
-let cloudState={enabled:false,revision:null,dirty:false};
+let cloudState={enabled:false,revision:null,dirty:false,paused:false};
 try{const saved=JSON.parse(localStorage.getItem(CLOUD_KEY));if(saved&&typeof saved==='object')cloudState={...cloudState,...saved}}catch{}
 let cloudReady=false,cloudBusy=false,cloudConflict=false,cloudTimer=null,cloudMessage='Chưa lưu trên tài khoản',cloudRemote=false;
 function persistCloud(){try{localStorage.setItem(CLOUD_KEY,JSON.stringify(cloudState))}catch{}}
 function updateCloudBadge(){
  const button=document.getElementById('cloudBadge');
- if(button){button.textContent=cloudState.enabled?(cloudConflict?'⚠ Đồng bộ xung đột':cloudBusy?'☁ Đang lưu':cloudState.dirty?'☁ Chờ lưu':'☁ D1'):'☁ CSDL';button.title=cloudMessage;button.classList.toggle('cloud-alert',cloudConflict||cloudState.dirty)}
+ if(button){button.textContent=cloudState.enabled?(cloudConflict?'⚠ Xung đột':cloudBusy?'☁ Đang đồng bộ':cloudState.dirty?'☁ Chờ lưu':cloudMessage.startsWith('Có bản mới')?'☁ Có bản mới':cloudReady&&!cloudMessage.startsWith('Chưa đồng bộ')?'☁ D1':'☁ Chưa kết nối'):'☁ Chưa đồng bộ';button.title=cloudMessage;button.setAttribute('aria-label',cloudMessage);button.classList.toggle('cloud-alert',cloudConflict||cloudState.dirty||!cloudState.enabled||!cloudReady||cloudMessage.startsWith('Chưa đồng bộ'))}
  const status=document.getElementById('cloudStatus');if(status)status.textContent=cloudMessage;
 }
 function cloudStatus(message){cloudMessage=message;updateCloudBadge()}
 function cloudExportBackup(){const backup=localStorage.getItem('grandline-before-d1-pull');if(backup)download('our-grand-line-before-d1-pull.json',backup,'application/json');else toast('Chưa có bản dự phòng trước đồng bộ.')}
 function cloudSettings(){
- return '<div class="cloud-panel"><strong>☁ CSDL riêng tư · D1</strong><p id="cloudStatus">'+esc(cloudMessage)+'</p><small>'+(cloudState.enabled?'Thay đổi được lưu cục bộ trước, rồi đồng bộ lên tài khoản đang đăng nhập.':'Chưa gửi nhật ký tới CSDL. Có thể bật đồng bộ sau khi được em đồng ý.')+'</small><div class="actions">'+(!cloudState.enabled?btn('Bật đồng bộ D1','cloudEnable'):btn('Đồng bộ lại','cloudRetry','secondary')+btn('Tạm dừng','cloudPause','mini'))+btn('Tải dữ liệu từ D1','cloudPull','secondary')+(localStorage.getItem('grandline-before-d1-pull')?btn('Tải bản dự phòng','cloudBackup','mini'):'')+'</div></div>';
+ return '<div class="cloud-panel"><strong>☁ CSDL riêng tư · D1</strong><p id="cloudStatus">'+esc(cloudMessage)+'</p><small>'+(cloudState.enabled?'Thay đổi được lưu cục bộ trước, rồi đồng bộ vào nhật ký D1 chung của hai tài khoản.':'Chưa gửi nhật ký tới CSDL. Có thể bật đồng bộ sau khi được em đồng ý.')+'</small><div class="actions">'+(!cloudState.enabled?btn('Bật đồng bộ D1','cloudEnable'):btn('Đồng bộ lại','cloudRetry','secondary')+btn('Tạm dừng','cloudPause','mini'))+btn('Tải dữ liệu từ D1','cloudPull','secondary')+(localStorage.getItem('grandline-before-d1-pull')?btn('Tải bản dự phòng','cloudBackup','mini'):'')+'</div></div>';
 }
 async function cloudRequest(method,data){
  const response=await fetch('/api/diary',{method,credentials:'same-origin',cache:'no-store',...(data?{headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
@@ -48,13 +48,20 @@ async function cloudEnable(){
  cloudBusy=true;cloudStatus('Đang kiểm tra CSDL…');
  try{
   const remote=await cloudRequest('GET');
-  if(remote.data){cloudRemote=true;cloudConflict=true;cloudStatus('Tài khoản đã có nhật ký');toast('Tài khoản đã có nhật ký. Bản thiết bị chưa bị thay đổi.');return}
+  if(remote.data){
+   if(!confirm('Hai đứa đã có nhật ký chung trên D1. Mở bản chung trên thiết bị này? Bản cục bộ sẽ được sao lưu trước.')){cloudRemote=true;cloudStatus('Chưa kết nối nhật ký chung');return}
+   const next=readDiaryData(remote.data,defaults());if(relationErrors(next).length)throw Error('Bản D1 có lỗi liên kết.');
+   const previous=localStorage.getItem(key);if(previous)localStorage.setItem('grandline-before-d1-pull',previous);
+   localStorage.setItem(key,JSON.stringify(next));d=next;storageReadFailed=false;
+   cloudState={enabled:true,revision:remote.revision,dirty:false};persistCloud();cloudReady=true;cloudConflict=false;cloudRemote=true;
+   cloudStatus('Đã kết nối nhật ký chung');render();toast('Đã đồng bộ nhật ký hai đứa');return
+  }
   if(storageReadFailed)throw Error('Cần khôi phục dữ liệu cũ trước khi đồng bộ.');
   ensureFavoriteRecords();const errors=relationErrors(d);if(errors.length)throw Error(errors[0]);
   cloudState={enabled:true,revision:null,dirty:true};persistCloud();cloudReady=true;cloudConflict=false;
   cloudStatus('Đã bật D1, đang chuẩn bị lưu…');
  }catch(error){cloudStatus(error.message);toast(error.message)}
- finally{cloudBusy=false;updateCloudBadge();if(page==='settings')render()}
+ finally{cloudBusy=false;updateCloudBadge();if(page==='settings'&&voyageSettingsTab!=='appearance')render()}
  if(cloudState.enabled)cloudFlush();
 }
 async function cloudPull(){
@@ -74,11 +81,15 @@ async function cloudPull(){
 }
 function cloudPause(ask=true){
  if(ask&&!confirm('Tạm dừng đồng bộ? Bản D1 vẫn được giữ nguyên, thay đổi tiếp theo chỉ lưu cục bộ.'))return;
- cloudState.enabled=false;persistCloud();clearTimeout(cloudTimer);cloudReady=false;cloudConflict=false;cloudStatus('Đã tạm dừng đồng bộ (D1 giữ nguyên)');if(ask&&page==='settings')render();
+ cloudState.enabled=false;cloudState.paused=true;persistCloud();clearTimeout(cloudTimer);cloudReady=false;cloudConflict=false;cloudStatus('Đã tạm dừng đồng bộ (D1 giữ nguyên)');if(ask&&page==='settings')render();
 }
 function cloudRetry(){if(!cloudState.enabled)return cloudEnable();if(cloudConflict){toast('Có xung đột. Tải bản D1 sau khi sao lưu hoặc tạm dừng.');return}cloudInitialize()}
+function cloudCanApplyRemote(){
+ const active=document.activeElement;
+ return !document.querySelector('dialog[open]')&&!(active&&active.matches('input,select,textarea,[contenteditable="true"]'));
+}
 async function cloudInitialize(){
- if(cloudBusy||!cloudState.enabled)return;
+ if(cloudBusy||!cloudState.enabled||cloudConflict)return;
  cloudBusy=true;cloudStatus('Đang kiểm tra phiên bản D1…');
  try{
   const remote=await cloudRequest('GET');
@@ -86,8 +97,9 @@ async function cloudInitialize(){
   if(remote.revision!==cloudState.revision){
     if(cloudState.dirty){cloudConflict=true;cloudStatus('Xung đột phiên bản. Dữ liệu cục bộ được giữ.');return}
     if(remote.data){
+      if(!cloudCanApplyRemote()){cloudStatus('Có bản mới trên D1 · cập nhật sau khi thao tác');return}
       const next=readDiaryData(remote.data,defaults());if(relationErrors(next).length)throw Error('Bản D1 có lỗi liên kết.');
-      d=next;storageReadFailed=false;localStorage.setItem(key,JSON.stringify(d));cloudState.revision=remote.revision;persistCloud();render();
+      d=next;storageReadFailed=false;localStorage.setItem(key,JSON.stringify(d));cloudState.revision=remote.revision;persistCloud();if(page!=='settings'||voyageSettingsTab!=='appearance')render();
     }
   }
   cloudReady=true;cloudRemote=!!remote.data;cloudStatus(cloudState.dirty?'Chờ lưu thay đổi cục bộ':'Đã đồng bộ CSDL riêng tư');
@@ -98,6 +110,24 @@ async function cloudInitialize(){
 document.addEventListener('DOMContentLoaded',()=>{updateCloudBadge();if(cloudState.enabled)cloudInitialize()});
 window.addEventListener('focus',()=>{if(cloudState.enabled&&!cloudConflict&&!cloudBusy)cloudInitialize()});
 window.addEventListener('online',()=>{if(cloudState.enabled&&!cloudConflict)cloudInitialize()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudState.enabled&&!cloudConflict)cloudInitialize()});
+setInterval(()=>{if(!document.hidden&&cloudState.enabled&&!cloudConflict&&!cloudBusy&&cloudCanApplyRemote())cloudInitialize()},20000);
+// Fresh device: authenticated users can read the already existing shared D1 diary.
+async function cloudJoinFreshDevice(){
+ if(cloudState.enabled||cloudState.paused||cloudBusy||storageReadFailed||hadLocalDiaryAtBoot)return;
+ cloudBusy=true;cloudStatus('Đang tìm nhật ký chung…');
+ const bootSnapshot=JSON.stringify(d);
+ try{
+  const remote=await cloudRequest('GET');
+  if(!remote.data||hadLocalDiaryAtBoot||JSON.stringify(d)!==bootSnapshot||!cloudCanApplyRemote()){cloudStatus('Chưa đồng bộ · mở Cài đặt');return}
+  const next=readDiaryData(remote.data,defaults());if(relationErrors(next).length)throw Error('Bản D1 có lỗi liên kết.');
+  localStorage.setItem(key,JSON.stringify(next));d=next;cloudState={enabled:true,revision:remote.revision,dirty:false};persistCloud();cloudReady=true;cloudConflict=false;cloudRemote=true;
+  cloudStatus('Đã kết nối nhật ký chung');if(page!=='settings'||voyageSettingsTab!=='appearance')render();
+ }catch(error){cloudStatus('Chưa đồng bộ: '+error.message)}
+ finally{cloudBusy=false;updateCloudBadge()}
+}
+function openCloudSettings(){voyageSettingsTab='privacy';go('settings')}
+
 
 function accountConsentNudge(){
  if(cloudState.enabled||storageReadFailed||localStorage.getItem('grandline-account-storage-seen'))return;

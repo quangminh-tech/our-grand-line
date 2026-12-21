@@ -13,7 +13,7 @@ const letterKey=l=>l.id+':'+l.occurrence;
 function lettersAccountChanged(identity){
  if(letterAccount?.email!==identity?.email){resetEntryGreeting(identity);eventPopupEnabled=true;letterInbox=[];letterManaged=[];letterDraft=null;letterDismissed.clear();letterActive=null;if(letterDialog()?.open)letterDialog().close()}
  const wasOwner=canOpenLetters();letterAccount=identity;
- if((wasOwner!==canOpenLetters()||identity)&&typeof page!=='undefined'&&page==='settings')render();
+ if((wasOwner!==canOpenLetters()||identity)&&typeof page!=='undefined'&&page==='settings')refreshVoyageAccountActions();
  updateLetterBadge();
  if(identity&&!canOpenLetters()){pollLetters();refreshGreetingPush();}
 }
@@ -164,7 +164,7 @@ function greetingPushSettings(){
 }
 async function refreshGreetingPush(){
  try{const reg=await navigator.serviceWorker?.getRegistration(),sub=await reg?.pushManager?.getSubscription();greetingPushEnabled=!!(sub&&Notification.permission==='granted'&&(await letterReq('push',{action:'status',endpoint:sub.endpoint})).enabled)}catch{greetingPushEnabled=false}
- if(typeof page!=='undefined'&&page==='settings')render();
+ if(typeof page!=='undefined'&&page==='settings'&&voyageSettingsTab==='notices')render();
 }
 async function disableGreetingPush(){
  const reg=await navigator.serviceWorker?.getRegistration(),sub=await reg?.pushManager?.getSubscription();

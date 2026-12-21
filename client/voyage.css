@@ -3,7 +3,13 @@
 :root[data-voyage-theme="sea"]{--voyage-art:linear-gradient(155deg,#e6eef0 0%,#c6e1db 58%,#8fbfb8 100%);--voyage-tint:#eef5f1;--voyage-veil:.52}
 :root[data-voyage-theme="sunset"]{--voyage-art:url('merry.webp');--voyage-tint:#f9f2e6;--voyage-veil:.87}
 :root[data-voyage-theme="paper"]{--voyage-art:linear-gradient(125deg,#f8eedb,#f6f6ef);--voyage-tint:#f9f6ed;--voyage-veil:.6}
-:root[data-voyage-intensity="medium"]{--voyage-veil:.65}
+/* Explicit intensity values, independent of which theme was chosen. */
+:root[data-voyage-intensity="soft"]{--voyage-veil:.84}
+:root[data-voyage-intensity="medium"]{--voyage-veil:.58}
+:root[data-voyage-intensity="clear"]{--voyage-veil:.30}
+:root[data-voyage-theme="moon"]{--voyage-art:url('moon.webp');--voyage-tint:#e5edf3}
+:root[data-voyage-theme="coral"]{--voyage-art:linear-gradient(150deg,#fbdfcc,#f5c8c6 43%,#c3dfdf);--voyage-tint:#faf2eb}
+:root[data-voyage-theme="mist"]{--voyage-art:linear-gradient(145deg,#eef4e8,#c0d9d8 55%,#92b4bb);--voyage-tint:#edf2ee}
 body{background:var(--voyage-tint)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--voyage-art) center/cover no-repeat;opacity:calc(1 - var(--voyage-veil))}
 .app,main{background:transparent!important}
@@ -32,7 +38,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .theme-choice strong,.theme-choice small{padding:0 5px}
 .theme-choice small{color:var(--muted)}
 .theme-art{height:87px;border-radius:8px;width:100%;background-position:center;background-size:cover}
-.theme-island{background-image:url('island.webp')}.theme-sea{background-image:linear-gradient(145deg,#e8f3ef,#93c6bd)}.theme-sunset{background-image:url('merry.webp')}.theme-paper{background-image:linear-gradient(125deg,#f4e2bd,#faf9ef)}.theme-auto{background-image:linear-gradient(125deg,#e6cc9d,#9ac8c0,#f2e0c3)}
+.theme-island{background-image:url('island.webp')}.theme-sea{background-image:linear-gradient(145deg,#e8f3ef,#93c6bd)}.theme-sunset{background-image:url('merry.webp')}.theme-paper{background-image:linear-gradient(125deg,#f4e2bd,#faf9ef)}.theme-moon{background-image:url("moon.webp")}.theme-coral{background-image:linear-gradient(150deg,#fbdfcc,#f5c8c6,#c3dfdf)}.theme-mist{background-image:linear-gradient(145deg,#eef4e8,#c0d9d8,#92b4bb)}.theme-auto{background-image:linear-gradient(125deg,#e6cc9d,#9ac8c0,#f2e0c3)}
 .crew-preview{display:flex;align-items:center;gap:20px;padding:14px 0}.crew-preview img{width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #dcc49b}.crew-preview p,.crew-preview h3{margin:0 0 6px}.fixed-logo-preview{width:48px;height:48px;border-radius:10px}
 [data-voyage-panel="notices"] [data-setting-section="privacy"],[data-voyage-panel="privacy"] [data-setting-section="notices"]{display:none}
 .voyage-settings .settings-layout .card:first-child{grid-row:auto}
@@ -58,3 +64,31 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 body{isolation:isolate}
 :root[data-voyage-avatar="classic"] .crew-avatar{background-size:600% 200%!important;background-position:0% 48%!important}
 :root[data-voyage-avatar="classic"] #profileBtn{background-position:20% 48%!important}
+
+/* Stable responsive controls: no layout animation on nav toggle. */
+.app{transition:none!important}
+#hamb{min-width:44px;min-height:44px;touch-action:manipulation;z-index:1}
+#hamb>*{pointer-events:none}
+.sidebar-shade{display:none}
+#voyageOwnerActions{margin-left:auto;min-width:0}
+#voyageOwnerActions:empty{display:none}
+.voyage-settings-top{flex-wrap:wrap}
+.theme-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.theme-choice{position:relative;border:2px solid transparent;padding:5px 5px 9px;min-height:138px;box-shadow:0 0 0 1px var(--line)}
+.theme-choice.chosen{border-color:#427d70}
+.theme-choice.chosen::after{content:"✓";position:absolute;right:12px;top:12px;font-size:14px;color:white;background:#36786a;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px}
+.theme-art{height:98px}
+.intensity-options{display:flex;padding:4px;background:#e9eee8;border-radius:10px;gap:3px}
+.intensity-options button{border:0;background:transparent;color:var(--ink);border-radius:8px;font-weight:650;min-height:40px;padding:8px 14px;white-space:nowrap}
+.intensity-options button.active{background:#427d70;color:#fff}
+:root[data-voyage-avatar="bonney"] .crew-avatar{background:#f6dce5 url("bonney.webp") center/cover no-repeat!important}
+:root[data-voyage-avatar="jinbe"] .crew-avatar{background:url("extra.webp") 0% 100%/200% 200% no-repeat!important}
+.crew-goal-title{display:flex;align-items:center;gap:10px}
+.crew-goal-title .character{width:44px;height:44px}
+@media(max-width:800px){#sidebar{z-index:1100;transition:transform .16s ease;width:min(270px,82vw)}.sidebar-shade:not([hidden]){display:block;position:fixed;inset:0;background:#233c3b55;z-index:1099;border:0;border-radius:0;touch-action:manipulation}#sidebar.open{visibility:visible}#sidebar:not(.open){visibility:hidden}.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.intensity-row{align-items:flex-start;flex-direction:column}.intensity-options{width:100%}.intensity-options button{flex:1;padding-inline:8px}.voyage-settings-top{gap:10px}#voyageOwnerActions{width:100%;margin:0}}
+@media(prefers-reduced-motion:reduce){#sidebar{transition:none}}
+
+.cloud-status-btn{background:#e6efe7;color:#32695c;border:1px solid #d1e2d2;border-radius:10px;font-size:12px;font-weight:650;padding:7px 9px;white-space:nowrap}
+.cloud-status-btn.cloud-alert{color:#8b6030;background:#fff1d6;border-color:#e9d6a7}
+.drawer-close{display:none}
+@media(max-width:800px){.drawer-close{display:block;align-self:flex-end;border:0;background:#e9eee8;color:#284d4c;border-radius:10px;min-width:44px;min-height:44px;margin-bottom:8px}.cloud-status-btn{font-size:11px;padding:5px 6px}.header-right{gap:4px!important}.header-right .account-name{display:none}}

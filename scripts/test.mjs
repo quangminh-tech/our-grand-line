@@ -47,6 +47,16 @@ assert.equal((await call('/api/diary','GET','__Host-grandline='+'a'.repeat(64)))
 assert.equal((await call('/api/auth/login','POST','',{email:configs[0].email,password:'wrong'})).status,401);
 assert.equal((await call('/api/auth/login','POST','',{email:configs[0].email,password:passwords[0]}, {Origin:'https://other.test'})).status,403);
 await login(0);await login(1);
+const appearance={theme:'moon',intensity:'clear',motion:false,avatar:'bonney'};
+assert.equal((await call('/api/appearance')).status,401);
+assert.equal((await call('/api/appearance','POST',cookies.owner1,appearance,{Origin:'https://other.test'})).status,403);
+assert.equal((await call('/api/appearance','POST',cookies.owner1,{...appearance,email:'other'})).status,422);
+assert.equal((await call('/api/appearance','POST',cookies.owner1,appearance)).status,200);
+assert.deepEqual((await(await call('/api/appearance','GET',cookies.owner1)).json()).prefs,appearance);
+assert.deepEqual((await(await call('/api/appearance','GET',cookies.owner2)).json()).prefs,null);
+assert.equal((await call('/api/appearance','POST',cookies.owner2,{...appearance,theme:'sea'})).status,200);
+assert.deepEqual((await(await call('/api/appearance','GET',cookies.owner1)).json()).prefs,appearance);
+console.log('PASS: private appearance settings persisted across sessions and isolated per account');
 assert.equal((await(await call('/api/auth/me','GET',cookies.owner1)).json()).email,configs[0].email);
 assert.deepEqual(await (await req('GET')).json(),{revision:null,data:null});
 let response=await req('PUT','owner1',{revision:null,data});

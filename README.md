@@ -1,3 +1,18 @@
+# Our Grand Line V23 — Giao diện ổn định & đồng bộ hai thiết bị
+
+**Nâng cấp từ source GitHub người dùng cung cấp (có danh mục Quán hai đứa muốn lưu).**
+
+1. Sao lưu nhật ký JSON trên cả điện thoại và web nếu có thay đổi chưa đồng bộ, và sao lưu D1.
+2. Giải nén, chép đè source vào repo (không dùng --delete, giữ wrangler.jsonc, secrets).
+3. Chạy npm test; commit, push. GitHub Actions > Deploy Cloudflare > Run workflow > main, **tick apply_migrations** một lần: migration 0006_appearance chỉ tạo bảng riêng cho giao diện. Không chạy auth:setup/push:setup. Các migration 0000–0005 giữ nguyên.
+4. Tải lại website. Giao diện được lưu riêng theo tài khoản; nếu offline vẫn lưu thiết bị và thử đồng bộ khi nối lại.
+5. Nhật ký dùng chung D1 giữa hai tài khoản, kiểm tra bản mới mỗi 20 giây khi app đang mở, và khi quay lại trang. Thiết bị mới chưa có dữ liệu tự mở nhật ký chung sau đăng nhập nếu D1 có sẵn. Thiết bị đã có bản cục bộ, chưa bật đồng bộ: Cài đặt > Riêng tư > Bật đồng bộ D1. Sao lưu trước và chọn mở bản D1; bản cục bộ được giữ làm dự phòng, không tự gộp nội dung xung đột. Nếu điện thoại có dữ liệu chưa gửi lên D1, xuất JSON trước, không xóa cache hoặc ghi đè bằng bản D1.
+6. Trạng thái trên header: Chưa đồng bộ / Chờ lưu / Đang đồng bộ / D1 / Xung đột. Không âm thầm ghi đè dữ liệu của thiết bị khác; nếu xung đột, xuất cả hai bản và đối soát. Giao diện và sidebar không làm thay đổi nhật ký.
+
+V23: độ rõ 3 nút, 8 lựa chọn nền (gồm Theo ngày), Bonney ở mục ăn uống, Jinbe ở mục kế hoạch, chọn avatar, drawer mobile hỗ trợ đóng nút/ngoài/Escape. Đồng bộ giao diện riêng qua API được xác thực. Kiểm thử Worker/D1 giả lập SQLite và JS mô phỏng; không triển khai trực tiếp production.
+
+---
+
 # Our Grand Line V21 — Đặt lại mật khẩu không cần mật khẩu cũ
 
 ## Nâng cấp ngay từ V20

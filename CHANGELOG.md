@@ -1,3 +1,8 @@
+## V23
+- Appearance: stable direct controls, account-specific persistent theme/intensity/motion/avatar, new themes, sidebar/drawer fixes.
+- Shared diary: foreground 20-second sync, fresh-device join, visible state, no silent overwrite of dirty data.
+- Additive 0006_appearance migration; existing auth, diary, greeting and venue schemas retained.
+
 ## V21
 - Direct password reset from an authenticated administrator session, no old password prompt.
 - Explicit separate reset action and short-lived session/target-bound ticket; legacy reauthentication APIs remain supported.

@@ -9,5 +9,5 @@ function fundView(){
 }
 function cleanGoalsView(){
  const s=ledgerSummary(d),cats=[...new Set(d.wishlist.map(w=>w.category||'Khác'))],filtered=d.wishlist.filter(w=>goalCategory==='all'||(w.category||'Khác')===goalCategory);
- return '<section class="card goal-list"><div class="goal-toolbar"><h2>Mục tiêu</h2>'+btn('+ Thêm mục tiêu','goalEdit')+'</div>'+(cats.length?'<div class="goal-filters tab-list">'+[['all','Tất cả'],...cats.map(c=>[c,c])].map(([k,label])=>btn(esc(label),'goalCategory:'+esc(k),goalCategory===k?'active':'')).join('')+'</div>':'')+(filtered.length?'<div class="linked-cards">'+filtered.map(w=>goalCard(w,s)).join('')+'</div>':'<div class="compact-empty">Chưa có mục tiêu'+(goalCategory==='all'?'.':' trong nhóm này.')+'</div>')+'</section>';
+ return '<section class="card goal-list"><div class="goal-toolbar"><h2 class="crew-goal-title">'+char(8)+'Mục tiêu</h2>'+btn('+ Thêm mục tiêu','goalEdit')+'</div>'+(cats.length?'<div class="goal-filters tab-list">'+[['all','Tất cả'],...cats.map(c=>[c,c])].map(([k,label])=>btn(esc(label),'goalCategory:'+esc(k),goalCategory===k?'active':'')).join('')+'</div>':'')+(filtered.length?'<div class="linked-cards">'+filtered.map(w=>goalCard(w,s)).join('')+'</div>':'<div class="compact-empty">Chưa có mục tiêu'+(goalCategory==='all'?'.':' trong nhóm này.')+'</div>')+'</section>';
 }
