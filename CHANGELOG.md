@@ -1,3 +1,8 @@
+## V27
+- Nhã-only withdrawal approval; atomic ledger posting, protected approval history, reject/cancel, shared pending and decision reminders.
+- Date-specific daily care with heart completion, daily history, CRUD and legacy task preservation.
+- Exclude future-dated deposits from withdrawable cash; preserve existing ledger and D1 schema.
+
 ## V26
 - Fix conflicting upcoming-event grid rules and flex wrapping. Prevent dashboard card stretching. Add empty care-task state.
 

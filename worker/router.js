@@ -27,6 +27,7 @@ export default {async scheduled(controller,env,ctx){ctx.waitUntil(pushDueLetters
   if(path==='/api/letters/push')return await pushApi(request,env,cfg,identity);
   if(path==='/api/letters/manage'||path==='/api/letters/inbox')return await lettersApi(request,env,cfg,identity,path);
   if(path==='/api/appearance')return await appearanceApi(request,env,identity);
+  if(path==='/api/withdrawals')return await withdrawalApi(request,env,identity);
   if(path==='/api/diary')return await diaryApi(request,env,'grand-line-private',canManageLetters(identity)?'Quang Minh':identity.name);
   return assetResponse(request,path==='/'?'/index.html':path);
  }catch(error){console.error('Worker request failed',error?.name||'Error');return json({error:'Không thể kết nối. Vui lòng thử lại.'},503)}

@@ -1,3 +1,13 @@
+# Our Grand Line V27 — Rút heo & trái tim yêu thương
+
+- Rút heo tạo yêu cầu có nguồn tiền, số tiền và lý do. Chỉ tài khoản Nhã duyệt hoặc từ chối; người gửi có thể hủy yêu cầu chờ.
+- Khi duyệt, Worker kiểm tra số dư và ghi khoản chi cùng phiên bản D1. Không ghi chi qua API nhật ký; khoản rút đã ghi không sửa/xóa trực tiếp.
+- Khoản góp tương lai không được rút trước. Đây là sổ quỹ, không kết nối ngân hàng. Cả hai thấy yêu cầu và kết quả; chuông thông báo trong app sau khi tải dữ liệu mới (không gửi push riêng cho rút heo).
+- Chăm sóc mỗi ngày: thêm/sửa/xóa theo ngày, trái tim hoàn thành không gạch chữ, lịch sử theo ngày, không tự lặp. Bản ghi cũ giữ nội dung và ngày hoàn thành cuối cùng nếu có; nếu thiếu ngày dùng ngày snapshot (hoặc ngày mở bản cũ). Không thể tái tạo lịch sử không được lưu trước đây.
+- Không migration mới; giữ config và secrets. Quyền duyệt dựa trên tài khoản đăng nhập, không xác thực danh tính ngoài app; quyền reset mật khẩu quản trị vẫn tồn tại.
+
+---
+
 # Our Grand Line V26 — Dashboard layout hotfix
 
 - Lịch sắp tới: mỗi sự kiện dùng toàn bộ bề rộng thẻ; nút tự xuống dòng ở màn hình hẹp, không ép chữ thành cột.

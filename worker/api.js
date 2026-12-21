@@ -106,6 +106,9 @@ async function diaryApi(request,env,owner,editor){
     if(!isObject(input)||!(input.revision===null||typeof input.revision==='string'))return json({error:'Thiếu phiên bản dữ liệu.'},400);
     const errors=checkSnapshot(input.data);
     if(errors.length)return json({error:errors.join(' · ')},422);
+    const current=await readWithdrawalProtection(env.DB,owner);
+    if(current.revision!==input.revision)return json({error:'Dữ liệu đã thay đổi trên thiết bị khác.'},409);
+    if(!withdrawalProtected(current.data,input.data))return json({error:'Khoản rút phải được Khuê Nhã duyệt. Lịch sử rút không thể sửa trực tiếp.'},403);
     const result=await commitSnapshot(env.DB,owner,input.revision,input.data,editor);
     return result.conflict?json({error:'Dữ liệu đã thay đổi trên thiết bị khác.'},409):json(result);
   }catch(error){

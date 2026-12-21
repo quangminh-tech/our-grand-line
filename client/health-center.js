@@ -76,7 +76,6 @@ function compactHealthCard(){
  '<div class="actions">'+btn('+ Ghi nhận','generalCheckin')+'</div></section>';
 }
 function compactTasks(){
- const done=d.tasks.filter(t=>t.daily?t.done===today():t.done).length,total=d.tasks.length;
- return '<section class="card dashboard-tasks">'+dashboardHeading('Chăm sóc hôm nay',btn('Xem tất cả','go:care','mini'))+'<div class="task-progress"><strong>'+done+'/'+total+'</strong><div><span style="width:'+(total?done/total*100:0)+'%"></span></div></div>'+
- (total?d.tasks.slice(0,3).map(t=>'<label class="task"><input type="checkbox" data-task="'+esc(t.id)+'" '+((t.daily?t.done===today():!!t.done)?'checked':'')+'><span>'+esc(t.text)+'</span></label>').join(''):'<p class="task-empty">Chưa có việc chăm sóc hôm nay.</p>'+btn('+ Thêm việc','add:tasks','mini'))+'</section>';
+ const rows=tasksFor(today());
+ return '<section class="card dashboard-tasks">'+dashboardHeading('Chăm sóc hôm nay',btn('Xem tất cả','go:care','mini'))+'<p class="daily-care-message">'+esc(careDayMessage(today()))+'</p>'+taskProgress(rows)+(rows.length?'<div class="daily-care-list">'+rows.slice(0,3).map(t=>taskRow(t)).join('')+'</div>':'<p class="task-empty">Chưa có việc chăm sóc hôm nay.</p>')+btn('+ Gửi điều yêu thương','add:tasks','mini')+'</section>';
 }

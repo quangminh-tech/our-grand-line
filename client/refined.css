@@ -13,3 +13,30 @@
 .fund-layout .chart-totals strong{display:none}.fund-layout .chart-totals{margin-bottom:6px}
 
 .account-name{font-size:12px;color:#4d6a62;white-space:nowrap}.logout-btn[hidden]{display:none!important}.logout-btn{font-size:21px}@media(max-width:600px){.account-name{display:none}}
+
+.fund-withdrawals{grid-column:1/-1}.fund-withdrawals .note{margin:0 0 12px}.withdrawal-row{padding:12px;border:1px solid var(--line);border-radius:12px;background:#f8f8f2;min-width:0}.withdrawal-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}.withdrawal-row p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;font-size:14px}.withdrawal-row small{display:block;color:var(--muted);overflow-wrap:anywhere}.withdrawal-status{font-size:12px;font-weight:650;padding:5px 9px;border-radius:20px;background:#f4e8cf;color:#805f2c}.withdrawal-status.approved{background:#e4efe5;color:#35715a}.withdrawal-status.rejected,.withdrawal-status.cancelled{background:#f4e6e2;color:#9b5148}
+
+/* Daily care: a heart marks a completed gesture, never a strike-through. */
+.daily-care-message{font-size:13px;color:#98616e;margin:5px 0 10px;line-height:1.5}
+.daily-care-progress>div:first-child{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap}
+.daily-care-progress strong,.daily-care-count{color:#a54d68;font-weight:700}
+.daily-care-progress small{font-size:11px;color:var(--muted)}
+.daily-care-progress .task-progress span{background:#cb8195;transition:width .2s}
+.daily-care-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:8px 0 12px}
+.daily-care-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #eadfdd;background:#fffcf8;border-radius:14px;min-width:0}
+.daily-care-row.daily-care-done{background:#f9e9ed;border-color:#e9c9d3}
+.daily-care-heart{flex:0 0 44px;width:44px;height:44px;border:1px solid #e8c8d1;border-radius:50%;background:#fff5f7;color:#ad4f6a;font-size:28px;line-height:1;padding:0;display:grid;place-items:center;cursor:pointer}
+.daily-care-heart[aria-pressed=true]{background:#b75d78;color:white;border-color:#b75d78}
+.daily-care-heart:active{transform:scale(.94)}
+.daily-care-heart:disabled{opacity:.45;cursor:default}
+.daily-care-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+.daily-care-copy strong{display:block;font-size:14px;font-weight:600;line-height:1.5}
+.daily-care-copy small{display:block;font-size:11px;color:#976275;margin-top:3px}
+.daily-care-actions{display:flex;gap:3px;flex:0 0 auto}
+.daily-care-date{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.daily-care-date input{flex:1;min-width:125px;width:auto}
+.daily-care-history{display:grid;gap:7px;max-height:420px;overflow:auto}
+.daily-care-history-row{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:11px;border:1px solid var(--line);background:#fbfaf6;color:inherit;border-radius:12px;min-width:0}
+.daily-care-history-row.selected{border-color:#c38397;background:#fff0f3}
+.daily-care-history-row small{display:block;color:var(--muted);font-size:12px}
+@media(prefers-reduced-motion:reduce){.daily-care-progress .task-progress span{transition:none}.daily-care-heart:active{transform:none}}

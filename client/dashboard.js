@@ -83,8 +83,8 @@ function healthWeekCounts() {
   });
 }
 function careDashboard() {
-  const completed=d.tasks.filter(t=>t.daily?t.done===today():t.done).length;
-  const total=d.tasks.length;
+  const completed=tasksFor(today()).filter(taskDone).length;
+  const total=tasksFor(today()).length;
   const percent=total?completed/total*100:0;
   const week=healthWeekCounts(), max=Math.max(1,...week.map(x=>x.planned));
   return '<section class="card dash-chart wellness-chart">'+dashboardHeading('Chăm sóc & sức khỏe',btn('Lịch tập','go:health','mini'))+

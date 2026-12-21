@@ -28,7 +28,7 @@ function goalCard(w,summary){
  (p.target?'<div class="progress-track"><div style="width:'+p.pct+'%"></div></div><div class="goal-meta"><span>'+Math.round(p.pct)+'%</span><span>Còn '+money(p.left)+'</span></div>':'')+
  (p.monthly?'<div class="goal-plan"><b>'+money(p.monthly)+'/tháng</b><small>Chia đều phần còn thiếu trong '+p.months+' tháng (ước tính)</small></div>':'')+
  (w.note?'<p class="note">'+esc(w.note)+'</p>':'')+
- '<div class="goal-meta"><span>'+transactions+' giao dịch · '+allocations+' phân bổ</span>'+btn('Chi tiết','goalDetail:'+esc(w.id),'mini')+'</div><div class="actions">'+btn('+ Góp','goalDeposit:'+esc(w.id))+btn('Phân bổ','allocate:'+esc(w.id),'secondary')+btn('Ghi chi','goalSpend:'+esc(w.id),'mini')+btn('Sửa','goalEdit:'+esc(w.id),'mini')+delBtn('wishlist',w.id)+'</div></article>';
+ '<div class="goal-meta"><span>'+transactions+' giao dịch · '+allocations+' phân bổ</span>'+btn('Chi tiết','goalDetail:'+esc(w.id),'mini')+'</div><div class="actions">'+btn('+ Góp','goalDeposit:'+esc(w.id))+btn('Phân bổ','allocate:'+esc(w.id),'secondary')+btn('Rút heo','goalSpend:'+esc(w.id),'mini')+btn('Sửa','goalEdit:'+esc(w.id),'mini')+delBtn('wishlist',w.id)+'</div></article>';
 }
 function goalsView(){return cleanGoalsView()}
 function goalFundPanel(){
@@ -53,7 +53,7 @@ function goalDetail(id){
  $('#modalTitle').textContent=w.title;
  const form=$('#modalForm');form.className='fields';form.onsubmit=e=>e.preventDefault();
  form.innerHTML='<div class="linked-metrics"><div><small>Đã dành</small><strong>'+money(p.saved)+'</strong></div><div><small>Còn thiếu</small><strong>'+money(p.left)+'</strong></div></div>'+
- '<h3>Giao dịch liên quan</h3>'+rows.map(r=>entry(r.type+' · '+money(r.amount),fmt(r.date)+' · '+r.person,'🪙',editBtn('fund',r.id)+delBtn('fund',r.id))).join('')+
+ '<h3>Giao dịch liên quan</h3>'+rows.map(r=>entry(r.type+' · '+money(r.amount),fmt(r.date)+' · '+r.person,'🪙',(r.type==='Chi từ quỹ'?'':editBtn('fund',r.id)+delBtn('fund',r.id)))).join('')+
  '<h3>Phân bổ từ heo</h3>'+alloc.map(r=>entry(money(r.amount),fmt(r.date),'💗',btn('Sửa','allocate:'+esc(id)+':'+esc(r.id),'mini')+delBtn('fundAllocations',r.id))).join('')+
  (!rows.length&&!alloc.length?'<p class="muted">Chưa có giao dịch liên quan.</p>':'')+btn('Đóng','close','secondary');$('#modal').showModal();
 }

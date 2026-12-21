@@ -96,6 +96,38 @@ assert.equal((await(await req('GET','owner1')).json()).data.periodCare['2026-12-
 assert.equal((await req('PUT','owner1',{revision,data})).status,409);
 const homepage=await call('/','GET',cookies.owner1);assert.equal(homepage.status,200);assert.match(await homepage.text(),/linked.js/);
 
+// Withdrawal approvals use the signed-in member and atomic diary CAS.
+{
+ const path='/api/withdrawals',send=(who,p)=>call(path,'POST',cookies[who],p),load=async()=>await(await req('GET')).json();
+ let snap=await load(),id=crypto.randomUUID(),draft={action:'create',id,goalId:'g1',amount:100000,note:'Withdrawal test',revision:snap.revision};
+ assert.equal((await call(path,'POST','',draft)).status,401);
+ assert.equal((await call(path,'POST',cookies.owner1,draft,{Origin:'https://evil.test'})).status,403);
+ const illicit=structuredClone(snap.data);illicit.fund.push({id:'forged',type:'Chi từ quỹ',goalId:'g1',amount:1,date:'2026-12-21',person:'Quang'});
+ assert.equal((await req('PUT','owner1',{revision:snap.revision,data:illicit})).status,403);
+ assert.equal((await send('owner1',draft)).status,200);snap=await load();
+ assert.equal(snap.data.fund.length,2);assert.equal(snap.data.fundWithdrawals[0].status,'pending');
+ assert.equal((await send('owner1',draft)).status,200);assert.equal((await load()).data.fundWithdrawals.length,1);
+ assert.equal((await send('owner1',{action:'approve',id,revision:snap.revision})).status,403);
+ const fake=structuredClone(snap.data);fake.fundWithdrawals[0].status='approved';
+ assert.equal((await req('PUT','owner1',{revision:snap.revision,data:fake})).status,403);
+ assert.equal((await send('owner2',{action:'approve',id,revision:snap.revision})).status,200);
+ snap=await load();assert.equal(snap.data.fundWithdrawals[0].status,'approved');
+ assert.equal(snap.data.fund.find(r=>r.withdrawalId===id).amount,100000);assert.equal(snap.data.fund.length,3);
+ assert.equal((await send('owner2',{action:'approve',id,revision:snap.revision})).status,409);
+ const changed=structuredClone(snap.data);changed.fund.find(r=>r.withdrawalId===id).amount=1;
+ assert.equal((await req('PUT','owner2',{revision:snap.revision,data:changed})).status,403);
+ changed.fund=changed.fund.filter(r=>r.withdrawalId!==id);assert.equal((await req('PUT','owner1',{revision:snap.revision,data:changed})).status,403);
+ const normal=structuredClone(snap.data);normal.profile.nickname='Test';
+ assert.equal((await req('PUT','owner1',{revision:snap.revision,data:normal})).status,200);
+ snap=await load();const id2=crypto.randomUUID();
+ assert.equal((await send('owner1',{action:'create',id:id2,goalId:'g1',amount:50000,note:'Reject test',revision:snap.revision})).status,200);
+ snap=await load();assert.equal((await send('owner2',{action:'reject',id:id2,revision:snap.revision,reason:'Not now'})).status,200);
+ snap=await load();assert.equal(snap.data.fund.length,3);assert.equal(snap.data.fundWithdrawals[1].status,'rejected');
+ const future=structuredClone(snap.data);future.fund.push({id:'future',type:'Đóng góp',goalId:'g1',amount:900000,date:'2099-01-01',person:'Quang'});
+ assert.equal((await req('PUT','owner1',{revision:snap.revision,data:future})).status,200);
+ snap=await load();assert.equal((await send('owner1',{action:'create',id:crypto.randomUUID(),goalId:'g1',amount:500000,note:'Future balance test',revision:snap.revision})).status,422);
+ console.log('PASS: withdrawal approval, role access, no direct or duplicate deductions, immutable history, rejected request, future funds excluded');
+}
 const admin='/api/letters/manage',inbox='/api/letters/inbox',ownerCookie=cookies.owner1,recipientCookie=cookies.owner2;
 const stamp=ms=>new Date(ms+7*3600000).toISOString().slice(0,16);
 const ownerLetter=(payload)=>call(admin,'POST',ownerCookie,payload);

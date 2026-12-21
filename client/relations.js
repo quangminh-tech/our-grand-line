@@ -62,3 +62,11 @@ function validCareTemplates(value){
  const standard=['ask','supplies','meal','heat','rest','follow','plan','water','recovery','check'];
  return Object.entries(value).every(([phase,rows])=>phases.includes(phase)&&Array.isArray(rows)&&rows.length<=15&&new Set(rows.map(r=>r?.id)).size===rows.length&&rows.every(r=>r&&typeof r.id==='string'&&(standard.includes(r.id)||/^custom-[a-z0-9]{1,40}$/.test(r.id))&&typeof r.text==='string'&&r.text.trim().length>0&&r.text.length<=160));
 }
+
+// Withdrawals are approved against the latest ledger, not a client-provided balance.
+// Future-dated contributions must not be counted as cash available to withdraw.
+function withdrawalAvailable(data,goalId,day){
+ const all=ledgerSummary(data),real=ledgerSummary({...data,fund:(data.fund||[]).filter(r=>r.date<=day),fundAllocations:(data.fundAllocations||[]).filter(r=>r.date<=day)});
+ if(goalId&&!(data.wishlist||[]).some(r=>r.id===goalId))return 0;
+ return Math.max(0,Math.min(all.balance,real.balance,goalId?(all.net[goalId]||0):all.unallocated,goalId?(real.net[goalId]||0):real.unallocated));
+}
