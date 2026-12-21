@@ -1,3 +1,17 @@
+## V15
+- Sender-only secret card settings, enforced on Worker sessions.
+- Scheduled/sent-now/recurring cards, preview, editing before release and delete.
+- Recipient-only due-card inbox, explicit read receipt and animated romantic popup.
+- New additive D1 migration 0002_letters.sql; existing diary and auth unchanged.
+- Automated tests cover permission bypass attempts, future cards, read receipt, monthly rollover and CSRF.
+
+## V14
+- Fixed original app icon and private illustrated crew portrait.
+- Device-local backgrounds, layout settings, motion and avatar choices.
+- Shared per-phase checklist editor, preserved history, template validation.
+- Reuses existing authentication and D1 migrations; no database reconfiguration.
+- New asset gating and snapshot regression checks.
+
 # Changelog
 ## 13.0.0
 - Email + password riêng cho hai tài khoản, không phụ thuộc Cloudflare Access.

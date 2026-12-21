@@ -1,4 +1,4 @@
-const publicAssets=new Set(['/login.html','/login.css','/login.js','/merry.webp','/merry-icon.webp']);
+const publicAssets=new Set(['/login.html','/login.css','/login.js','/merry.webp','/merry-icon.webp','/app-icon-192.png','/app-icon-512.png','/app-icon-180.png','/manifest.webmanifest']);
 function assetResponse(request,path){
  const asset=ASSETS[path];if(!asset)return new Response('Not found',{status:404});
  if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405});
@@ -20,7 +20,8 @@ export default {async fetch(request,env){
    if(path==='/'||path==='/index.html')return new Response(null,{status:303,headers:{Location:'/login.html','Cache-Control':'no-store'}});
    return new Response('Access required',{status:401,headers:{'Cache-Control':'no-store'}});
   }
-  if(path==='/api/auth/me')return json({email:identity.email,name:identity.name});
+  if(path==='/api/auth/me')return json({email:identity.email,name:identity.name,canManageLetters:canManageLetters(identity)});
+  if(path==='/api/letters/manage'||path==='/api/letters/inbox')return await lettersApi(request,env,cfg,identity,path);
   if(path==='/api/diary')return await diaryApi(request,env,'grand-line-private',identity.name);
   return assetResponse(request,path==='/'?'/index.html':path);
  }catch(error){console.error('Worker request failed',error?.name||'Error');return json({error:'Không thể kết nối. Vui lòng thử lại.'},503)}

@@ -53,3 +53,12 @@ function canDeleteRelated(data,kind,id){
   }
   return '';
 }
+
+// Optional V14 templates, stored in snapshot metadata (no SQL migration).
+function validCareTemplates(value){
+ if(value===undefined)return true;
+ if(value===null||typeof value!=='object'||Array.isArray(value))return false;
+ const phases=['pre','period','pending','recover','normal','estimate'];
+ const standard=['ask','supplies','meal','heat','rest','follow','plan','water','recovery','check'];
+ return Object.entries(value).every(([phase,rows])=>phases.includes(phase)&&Array.isArray(rows)&&rows.length<=15&&new Set(rows.map(r=>r?.id)).size===rows.length&&rows.every(r=>r&&typeof r.id==='string'&&(standard.includes(r.id)||/^custom-[a-z0-9]{1,40}$/.test(r.id))&&typeof r.text==='string'&&r.text.trim().length>0&&r.text.length<=160));
+}

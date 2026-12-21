@@ -1,0 +1,60 @@
+/* Quiet, readable voyage themes. The fixed logo never changes with a theme. */
+:root{--voyage-art:url('island.webp');--voyage-tint:#f7f6ee;--voyage-veil:.82}
+:root[data-voyage-theme="sea"]{--voyage-art:linear-gradient(155deg,#e6eef0 0%,#c6e1db 58%,#8fbfb8 100%);--voyage-tint:#eef5f1;--voyage-veil:.52}
+:root[data-voyage-theme="sunset"]{--voyage-art:url('merry.webp');--voyage-tint:#f9f2e6;--voyage-veil:.87}
+:root[data-voyage-theme="paper"]{--voyage-art:linear-gradient(125deg,#f8eedb,#f6f6ef);--voyage-tint:#f9f6ed;--voyage-veil:.6}
+:root[data-voyage-intensity="medium"]{--voyage-veil:.65}
+body{background:var(--voyage-tint)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--voyage-art) center/cover no-repeat;opacity:calc(1 - var(--voyage-veil))}
+.app,main{background:transparent!important}
+#sidebar{background:#fffdf8f5!important}
+#sidebar .brand .flag{padding:0;background:none;border-radius:12px;overflow:hidden;flex-shrink:0}
+.flag img{width:100%;height:100%;display:block;object-fit:cover}
+.character.ch11,.crew-avatar.ch11{background:url('khue-nha.webp') center/cover no-repeat!important;border:1px solid #caae7f;border-radius:50%}
+:root[data-voyage-avatar="classic"] .crew-avatar{background-image:url('characters.webp')!important;background-size:500% 200%!important;background-position:0 0!important}
+.profile-mini{cursor:default;background:#f8efd9!important;align-items:center}
+.profile-mini small{display:block;font-size:11px;color:#876835;margin-top:3px;font-weight:600}
+.profile-mini .character{flex-shrink:0}
+.crew-label{color:#987640;font-weight:700;font-size:.8rem}
+.voyage-settings{max-width:1250px;margin:auto}
+.voyage-settings-top{display:flex;align-items:center;gap:16px;padding:20px;border-radius:20px;background:linear-gradient(100deg,#f8eacb,#fbfaf3);border:1px solid #e9dfc7;margin-bottom:16px}
+.voyage-settings-top img{width:64px;height:64px;border-radius:14px;flex:none}
+.voyage-settings-top h2,.voyage-settings-top p{margin:0}
+.voyage-settings-top p{color:#697e78}
+.voyage-settings-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px;background:#e9eee8;padding:6px;border-radius:14px}
+.voyage-settings-tabs button{border:0;border-radius:10px;padding:10px 17px;color:#526b65;background:transparent;font-weight:700;flex:1;white-space:nowrap}
+.voyage-settings-tabs button.active{background:#fffdf8;color:#276857;box-shadow:0 2px 8px #243e3310}
+.voyage-panel{margin:0 0 14px!important}
+.voyage-panel>h2{margin:0 0 5px}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:16px 0}
+.theme-choice{text-align:left;display:flex;flex-direction:column;gap:5px;padding:6px 6px 10px;background:#fffdf8;border:1px solid #dfe5da;border-radius:13px;color:var(--ink);min-width:0}
+.theme-choice.chosen{border:2px solid #427d70;box-shadow:0 0 0 2px #427d7018;padding:5px 5px 9px}
+.theme-choice strong,.theme-choice small{padding:0 5px}
+.theme-choice small{color:var(--muted)}
+.theme-art{height:87px;border-radius:8px;width:100%;background-position:center;background-size:cover}
+.theme-island{background-image:url('island.webp')}.theme-sea{background-image:linear-gradient(145deg,#e8f3ef,#93c6bd)}.theme-sunset{background-image:url('merry.webp')}.theme-paper{background-image:linear-gradient(125deg,#f4e2bd,#faf9ef)}.theme-auto{background-image:linear-gradient(125deg,#e6cc9d,#9ac8c0,#f2e0c3)}
+.crew-preview{display:flex;align-items:center;gap:20px;padding:14px 0}.crew-preview img{width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #dcc49b}.crew-preview p,.crew-preview h3{margin:0 0 6px}.fixed-logo-preview{width:48px;height:48px;border-radius:10px}
+[data-voyage-panel="notices"] [data-setting-section="privacy"],[data-voyage-panel="privacy"] [data-setting-section="notices"]{display:none}
+.voyage-settings .settings-layout .card:first-child{grid-row:auto}
+[data-voyage-panel="privacy"] .settings-layout{grid-template-columns:1fr}
+.care-template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px;margin-top:16px}
+.care-template-card{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:#f9faf5}
+.care-template-card ul{padding-left:20px;margin:0 0 6px;color:#60756e;font-size:.9rem;flex:1}
+.template-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:5px;align-items:center;margin:6px 0}
+.template-row input{width:100%;min-width:0}
+.template-row button{padding:8px!important}
+.care-action.completed{background:#e7f1e7;border-color:#bfd7c5}
+.care-day-header .actions{flex-wrap:wrap;justify-content:flex-end}
+#voyage-loader{background:linear-gradient(180deg,#faf1db,#dfeeea 72%,#b8d9d0);text-align:center;color:#284d4c}
+.voyage-splash{width:min(500px,92vw)}
+.splash-logo{width:72px;height:72px;border-radius:18px;box-shadow:0 8px 24px #345b4625}
+.voyage-splash h2{font-family:Georgia,serif;font-size:30px;margin:10px 0 0}
+.voyage-splash p{font-weight:600;color:#4d7169;margin:0}
+.voyage-track{margin:auto;width:min(450px,90vw);height:150px}
+.voyage-traveller{width:115px;height:115px;animation-duration:2s}
+:root[data-voyage-motion="off"] #voyage-loader,:root[data-voyage-motion="off"] .voyage-traveller,:root[data-voyage-motion="off"] .voyage-traveller img,:root[data-voyage-motion="off"] .voyage-sea{animation:none;transition:none}
+:root[data-voyage-motion="off"] .voyage-traveller{left:calc(50% - 57px)}
+@media(max-width:650px){.voyage-settings-top{padding:14px}.voyage-settings-top img{width:48px;height:48px}.voyage-settings-tabs button{flex:1 1 45%;padding:8px}.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.care-template-grid{grid-template-columns:1fr}.crew-preview img{width:84px;height:84px}.care-day-header{gap:8px}.voyage-splash h2{font-size:26px}}
+body{isolation:isolate}
+:root[data-voyage-avatar="classic"] .crew-avatar{background-size:600% 200%!important;background-position:0% 48%!important}
+:root[data-voyage-avatar="classic"] #profileBtn{background-position:20% 48%!important}

@@ -4,7 +4,7 @@ async function loadAccount(){
  try{
  const res=await fetch('/api/auth/me',{cache:'no-store',credentials:'same-origin'});if(res.status===401){location.replace('/login.html');return}
  if(!res.ok)return;
- signedIn=await res.json();const label=document.getElementById('accountName');if(label)label.textContent=signedIn.name;
+ signedIn=await res.json();lettersAccountChanged(signedIn);const label=document.getElementById('accountName');if(label)label.textContent=signedIn.name;
  const btn=document.getElementById('logoutBtn');if(btn)btn.hidden=false;
  }catch{}
 }

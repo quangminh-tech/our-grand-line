@@ -1,4 +1,78 @@
-# Our Grand Line V13 — Email + Password
+# Our Grand Line V15 — Thiệp bí mật
+
+## Nâng cấp từ app đang chạy (V13 hoặc V14)
+
+- Chỉ phiên đăng nhập xác thực của `quangminh.lkc@gmail.com` được quản lý thiệp, tại Cài đặt > Thiệp bí mật. Tài khoản còn lại trong AUTH_USERS là người nhận.
+- Thiệp hẹn theo ngày giờ Việt Nam, gửi ngay hoặc lặp hằng tháng (ngày cuối tháng nếu tháng ngắn hơn). Cho phép soạn, xem trước, sửa thiệp chưa đến giờ, xóa và xem xác nhận đã đọc.
+- Khi người nhận đang mở app, kiểm tra thiệp mỗi 60 giây; khi mở lại app hoặc quay lại tab sẽ kiểm tra. Thiệp chưa đọc mở dưới dạng popup; Để sau sẽ giữ thiệp trong Hộp thư. Đã đọc gửi xác nhận cho người gửi. Thiệp lặp chỉ hiển thị lần gần nhất đã đến giờ, không dồn từng tháng đã bỏ lỡ.
+- Ba mẫu thiệp, GIF phong bì và trái tim động. Nếu thiết bị tắt hiệu ứng hoặc bật giảm chuyển động, dùng ảnh tĩnh.
+- Không gửi push khi app đóng, không gửi email. Không tự suy luận chu kỳ sức khỏe; chọn ngày nhắc chăm sóc thủ công.
+- Dữ liệu thiệp không nằm trong nhật ký đồng bộ, bản sao JSON nhật ký, hay localStorage. Nên giữ repo private. Thiệp đã gửi không sửa được; có thể xóa khỏi hộp thư.
+- Cần áp dụng migration **0002_letters.sql** trên D1 hiện có. Chỉ tạo bảng và index riêng, không xóa hoặc sửa bảng cũ. Giữ nguyên AUTH_USERS và các secrets GitHub. Không chạy auth:setup.
+
+### Cập nhật an toàn
+
+1. Sao lưu nhật ký/D1. Tạm bật `ENABLE_AUTO_DEPLOY=false` tại GitHub Settings > Secrets and variables > Actions > Variables.
+2. Giải nén ZIP và terminal vào repository `our-grand-line` đang dùng. Không xóa thư mục repo, không dùng `--delete`.
+
+```bash
+rsync -av --exclude='.git' "$HOME/Downloads/Our-Grand-Line-V15/" ./
+npm test
+git status
+```
+
+Đổi đường dẫn nếu bạn giải nén nơi khác. Nếu Git hiện file `dist/` hoặc `wrangler.jsonc` có dấu đỏ, đó là file build/cấu hình local, không phải database D1. Nội dung migration gốc phải còn trong `drizzle/`. `npm test` tạo lại dist; workflow tạo lại wrangler.jsonc từ secret D1_DATABASE_ID. Nếu đã mất cấu hình local và muốn chạy Wrangler trên Mac, chạy `npm run configure` với ID database hiện có, không tạo database mới.
+
+Các file sinh tự động đã được ignore. Nếu chúng đã từng được track, có thể loại khỏi index bằng lệnh dưới (không xóa file trên Mac):
+
+```bash
+git rm -r --cached --ignore-unmatch dist
+git rm --cached --ignore-unmatch wrangler.jsonc
+git add .
+git diff --cached --stat
+git commit -m "Release V15: scheduled private love cards"
+git push origin main
+```
+
+3. GitHub Actions > Deploy Cloudflare > Run workflow > main > **tick apply_migrations** > Run workflow. Chờ xanh rồi kiểm tra app bằng hai tài khoản.
+4. Bật lại tự deploy sau khi xác nhận hoạt động. Deploy các bản chỉ đổi giao diện tiếp theo không cần tick migration.
+
+---
+
+# Our Grand Line V14 — Hải trình của hai đứa
+
+## Nâng cấp từ V13 đã chạy thành công
+
+- Logo cố định: la bàn + mỏ neo trái tim, icon PNG 180/192/512, manifest và Apple Touch Icon.
+- Avatar minh họa Khuê Nhã riêng tư, không dùng ảnh gốc. Chỉ tải được khi đăng nhập Worker; **repo phải private**.
+- Cài đặt chia 4 mục: Giao diện, Checklist chăm sóc, Nhắc nhở, Riêng tư.
+- 4 nền + chế độ luân phiên mỗi ngày; mức nền dịu/rõ, chuyển động và avatar được lưu trên thiết bị.
+- Checklist từng giai đoạn có thể thêm/sửa/xóa/sắp xếp, được đồng bộ cùng nhật ký nếu đã bật đồng bộ. Không xóa lịch sử đã hoàn thành.
+- Giữ nguyên Worker, D1, AUTH_USERS, email, mật khẩu, phiên đăng nhập và cấu trúc dữ liệu V13.
+- Không có migration SQL mới. Không chạy auth:setup hoặc tạo DB/Worker mới. Không cần thay secrets.
+- Không cache nhật ký offline. Trên iPhone mở URL bằng Safari > Chia sẻ > Thêm vào MH chính; nếu icon cũ vẫn hiện, xóa shortcut rồi thêm lại.
+
+### Lệnh cập nhật (Terminal đang ở repository our-grand-line)
+
+Giải nén ZIP. Sao lưu nhật ký bằng Cài đặt > Riêng tư > Sao lưu nhật ký. Giữ repo ở chế độ Private.
+
+```bash
+rsync -av --exclude='.git' "/đường/dẫn/Our-Grand-Line-V14/" ./
+npm test
+git status
+git add .
+git diff --cached --stat
+git commit -m "Release V14: custom voyage UI and care checklist"
+git push origin main
+```
+
+Không commit .env, .dev.vars, wrangler.jsonc, JSON sao lưu, token hay mật khẩu. Nếu ENABLE_AUTO_DEPLOY=true, GitHub tự deploy; nếu false, Actions > Deploy Cloudflare > Run workflow từ main, **bỏ tick apply_migrations**. Chờ CI và deploy xanh rồi mở URL Worker hiện tại. Dùng Cmd+Shift+R nếu vẫn thấy giao diện cũ.
+
+Nếu V13 chưa cài đặt đăng nhập/migration, đọc phần cài đặt mới bên dưới trước khi deploy.
+
+---
+
+# Cài đặt mới (hướng dẫn V13, vẫn áp dụng cho V14 nếu chưa có AUTH_USERS) 
 
 Ứng dụng riêng của Minh Quang và Khuê Nhã. Cloudflare Worker `our-grand-line`, D1 `grand-line-db`, GitHub Actions. Giữ nguyên dữ liệu V12 và owner `grand-line-private`. Không cần Cloudflare Zero Trust, Access OTP, VPS hay domain trả phí.
 

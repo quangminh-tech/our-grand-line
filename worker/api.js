@@ -25,6 +25,7 @@ function checkSnapshot(data){
   }
   if(count>650)return ['Đã vượt 650 bản ghi trong lần đồng bộ; bản cục bộ vẫn được giữ.'];
   const errors=relationErrors(data);
+  if(!validCareTemplates(data.careTemplates))errors.push("Checklist chăm sóc không hợp lệ");
   for(const k of ['fund','fundAllocations','medicationLogs','healthLogs','gutLogs','periodLogs','events','journal'])if(data[k].some(r=>!isDate(r.date)))errors.push('Ngày không hợp lệ: '+k);
   if(data.periods.some(r=>!isDate(r.start)||(r.end&&(!isDate(r.end)||r.end<r.start))))errors.push('Ngày chu kỳ không hợp lệ');
   return errors;

@@ -1,0 +1,51 @@
+/* V15: an intimate stationery-inspired modal, distinct from app reminders. */
+.secret-letter-button{margin-left:auto;border:1px solid #deb9aa;border-radius:12px;color:#874d53;background:#fff8f2;padding:10px 15px;font-weight:700;white-space:nowrap}
+.letter-inbox-btn{position:relative;color:#a45a68;background:#fff0e9!important}
+.letter-inbox-btn[hidden],#letterBadge[hidden]{display:none!important}
+#letterBadge{position:absolute;right:-5px;top:-5px;border-radius:99px;background:#bf6c77;color:white;padding:0 5px;min-width:18px;font-size:11px;line-height:18px}
+dialog.letter-dialog{border:0;border-radius:22px;padding:0;max-width:min(650px,calc(100vw - 26px));width:650px;max-height:calc(100dvh - 26px);background:#fffdf8;color:#344b46;box-shadow:0 22px 90px #263a3ba1;overflow:auto;margin:auto}
+.letter-dialog::backdrop{background:#263b3b80;backdrop-filter:blur(4px)}
+.letter-header{display:flex;position:static;align-items:flex-start;justify-content:space-between;gap:12px;background:#f9f1e7;padding:18px 22px;margin:0;border-bottom:1px solid #e8dfd2;min-height:0}
+.letter-header h2{font-family:Georgia,serif;font-size:26px;color:#344b46;margin:0}
+.letter-header p{font-size:13px;margin:4px 0 0;color:#6d7c74}
+.letter-close{border:1px solid #ded6ca;background:#fffdf8;width:35px;height:35px;border-radius:50%;font-size:23px;line-height:1;color:#5b6a63;flex:none}
+.letter-admin-bar{display:flex;align-items:center;gap:20px;padding:18px 22px;flex-wrap:wrap}
+.letter-admin-bar>div{display:grid;gap:1px}.letter-admin-bar strong{font-size:26px;color:#2c6058}.letter-admin-bar small{color:#65776d}.letter-admin-bar>button{margin-left:auto}
+.letter-primary,.letter-secondary,.letter-danger{border-radius:10px;border:1px solid transparent;padding:9px 14px;font-weight:700;font-size:14px;line-height:1.4}
+.letter-primary{background:#8e4a5c;color:#fff}.letter-primary:hover{background:#75394a}
+.letter-secondary{background:#f8f3eb;color:#576d61;border-color:#dfdcd2}.letter-danger{background:#fff2ed;color:#a2464e;border-color:#efd5ce}
+.letter-list{padding:0 22px 18px;display:grid;gap:10px}
+.letter-list-item,.letter-admin-item{display:flex;gap:12px;align-items:center;text-align:left;background:#fffaf3;border:1px solid #eadfd0;border-radius:14px;padding:12px;color:#344b46;width:100%}
+.letter-list-icon{background:#f5e0d4;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;flex:none;font-size:22px}
+.letter-list-item span:nth-child(2),.letter-admin-summary{flex:1;min-width:0;overflow-wrap:anywhere;display:grid;gap:4px}
+.letter-list-item small,.letter-admin-summary small{font-size:12px;color:#69786c}
+.letter-status{font-size:11px;line-height:1.5;border-radius:20px;display:inline-block;width:max-content;padding:3px 8px;font-weight:600}
+.letter-status.pending{background:#f1e5c8;color:#8b663d}.letter-status.read{background:#e6f0e5;color:#396b58}.letter-status.new{background:#f5dedb;color:#8d4753}
+.letter-admin-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.letter-empty,.letter-hint,.letter-error{padding:12px 22px;color:#68786f;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.letter-error{color:#a23742}
+.letter-form{display:grid;gap:14px;padding:18px 22px}
+.letter-form label{display:grid;gap:5px;font-size:13px;font-weight:700}
+.letter-form input,.letter-form textarea,.letter-form select{width:100%;min-width:0;border:1px solid #dcded2;background:#fffefa;padding:10px;border-radius:10px;color:#344b46;font-weight:400;font-size:16px}
+.letter-form textarea{resize:vertical}
+.letter-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.letter-compose-actions{display:flex;flex-wrap:wrap;gap:8px}.letter-form p{margin:0;padding:0}.letter-form .letter-error:empty{display:none}
+.romantic-letter{--letter-accent:#a25d6a;--letter-paper:#fffaf1;--letter-edge:#e6c6b9;background:var(--letter-paper);color:#493e3b;position:relative;text-align:center;overflow:hidden;padding-bottom:18px}
+.letter-theme-ocean{--letter-accent:#346f6b;--letter-paper:#f7faf3;--letter-edge:#c6d8ca}
+.letter-theme-gold{--letter-accent:#91693d;--letter-paper:#fff8e8;--letter-edge:#e7d3a9}
+.letter-art{height:164px;background:linear-gradient(0deg,#fff7eddf,#fff7ed8c),url('island.webp') center 42%/cover;display:grid;place-items:center;position:relative;overflow:hidden;border-bottom:1px solid var(--letter-edge)}
+.letter-art img{width:212px;height:auto;border-radius:50%;mix-blend-mode:multiply}
+.letter-heart{position:absolute;color:var(--letter-accent);font-size:30px;animation:letter-float 2.7s ease-in-out infinite alternate;opacity:.5}.heart-one{left:14%;top:25%}.heart-two{right:15%;top:52%;animation-delay:.5s}
+@keyframes letter-float{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-10px) rotate(8deg)}}
+.letter-paper{position:relative;margin:18px 24px 0;border:1px solid var(--letter-edge);border-radius:6px;padding:23px 24px 30px;background:#ffffff75}
+.letter-paper:before,.letter-paper:after{content:"";position:absolute;pointer-events:none;inset:5px;border:1px solid var(--letter-edge);border-radius:3px;opacity:.45}
+.letter-paper:after{inset:10px;border-style:dashed;opacity:.2}
+.letter-to{font-size:14px;font-weight:700;color:var(--letter-accent);letter-spacing:.06em;margin:0 0 9px}
+.letter-paper h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,5vw,36px);line-height:1.2;color:var(--letter-accent);margin:0 0 18px;overflow-wrap:anywhere}
+.letter-message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:16px;text-align:left;color:#49453e}
+.letter-signature{display:flex;flex-direction:column;text-align:right;margin:22px 0 4px;gap:3px;color:var(--letter-accent);font-family:Georgia,serif;font-style:italic;font-size:17px}
+.letter-seal{position:absolute;bottom:-15px;left:calc(50% - 17px);width:34px;height:34px;background:var(--letter-accent);color:#fff7e9;display:grid;place-content:center;border:2px double #fff1d7;border-radius:50%;box-shadow:0 2px 5px #503c3533;z-index:1}
+.letter-card-footer{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:27px 22px 0}.letter-card-footer small{width:100%;font-size:11px;color:#867d73}
+:root[data-voyage-motion="off"] .letter-heart{animation:none}
+@media(prefers-reduced-motion:reduce){.letter-heart{animation:none}}
+@media(max-width:650px){.secret-letter-button{margin-left:0;width:100%;white-space:normal}.voyage-settings-top{flex-wrap:wrap}.letter-header,.letter-form,.letter-list{padding-left:15px;padding-right:15px}.letter-admin-bar{padding:14px;gap:13px}.letter-admin-item{flex-wrap:wrap}.letter-admin-actions{width:100%}.letter-paper{margin:12px 15px 0;padding:18px 19px 25px}.letter-art{height:132px}.letter-art img{width:170px}.letter-message{font-size:16px}.letter-form-row{grid-template-columns:1fr}.letter-dialog .letter-button{width:auto}}

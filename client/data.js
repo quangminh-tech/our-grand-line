@@ -1,11 +1,12 @@
 /* Backward-compatible storage schema. Never inject example records or discard historical rows. */
 const DATA_VERSION=4;
 const ARRAY_KEYS=['events','tasks','periods','notes','journal','wishlist','fund','discomfort','tastes','mealLogs','healthPlans','healthLogs','gutLogs','periodLogs','fundAllocations','healthCases','medications','medicationLogs'];
-const OBJECT_KEYS=['profile','cycle','fundSettings','reminder','periodCare','healthDone','gutCare','healthProfile'];
+const OBJECT_KEYS=['profile','cycle','fundSettings','reminder','periodCare','careTemplates','healthDone','gutCare','healthProfile'];
 const isRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const validDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(parse(value).getTime())&&dateKey(parse(value))===value;
 function readDiaryData(raw,base) {
   if(!isRecord(raw)) throw Error('Invalid backup');
+  if(!validCareTemplates(raw.careTemplates))throw Error("Invalid care templates");
   const result={...base,...raw,schemaVersion:DATA_VERSION};
   for(const name of ARRAY_KEYS) {
     if(raw[name]!==undefined&&(!Array.isArray(raw[name])||raw[name].some(item=>!isRecord(item))))throw Error('Invalid '+name);
