@@ -98,6 +98,8 @@ async function logout(request,env){
 
 // V19 generated-password flow remains compatible. V20 custom flow issues
 // a per-target salt and ticket, then accepts a browser-derived credential.
+// V21: explicit session-authorized reset, only for the configured admin.
+// Legacy change actions retain their password reauthentication requirement.
 async function ownerPasswordApi(request,env,cfg,identity){
  if(!canManageLetters(identity))return json({error:'Chỉ Quang Minh có quyền đổi mật khẩu.'},403);
  if(!safePost(request))return json({error:'Yêu cầu không hợp lệ.'},403);
@@ -115,21 +117,21 @@ async function ownerPasswordApi(request,env,cfg,identity){
   const expires=now+10*60000;
   return json({targetEmail:target.email,password,expires,ticket:await ticketFor(password,expires)});
  }
- const customTicket=(salt,expires)=>ownerHmac(cfg,JSON.stringify(['account-custom-v1',identity.email,identity.hash,session,target.email,target.hash,expires,salt]));
- if(input.action==='prepare-custom'){
-  const salt=hex(crypto.getRandomValues(new Uint8Array(16))),expires=now+10*60000;
-  return json({targetEmail:target.email,salt,expires,ticket:await customTicket(salt,expires)});
+ const customTicket=(salt,expires,reset=false)=>ownerHmac(cfg,JSON.stringify([reset?'account-session-reset-v1':'account-custom-v1',identity.email,identity.hash,session,target.email,target.hash,expires,salt]));
+ if(input.action==='prepare-custom'||input.action==='prepare-reset'){
+  const reset=input.action==='prepare-reset',salt=hex(crypto.getRandomValues(new Uint8Array(16))),expires=now+(reset?2:10)*60000;
+  return json({targetEmail:target.email,salt,expires,ticket:await customTicket(salt,expires,reset)});
  }
- const custom=input.action==='change-custom';
- if((!custom&&input.action!=='change')||typeof input.currentPassword!=='string'||input.currentPassword.length>256||typeof input.password!=='string'||typeof input.ticket!=='string'||! /^[a-f0-9]{64}$/.test(input.ticket)||!Number.isSafeInteger(input.expires)||input.expires<now||input.expires>now+10*60000)return json({error:'Yêu cầu hết hạn hoặc không hợp lệ. Thử lại.'},400);
+ const reset=input.action==='reset-custom',custom=reset||input.action==='change-custom';
+ if((!custom&&input.action!=='change')||(!reset&&(typeof input.currentPassword!=='string'||input.currentPassword.length>256))||typeof input.password!=='string'||typeof input.ticket!=='string'||! /^[a-f0-9]{64}$/.test(input.ticket)||!Number.isSafeInteger(input.expires)||input.expires<now||input.expires>now+(reset?2:10)*60000)return json({error:'Yêu cầu hết hạn hoặc không hợp lệ. Thử lại.'},400);
  if(custom){
-  if(typeof input.salt!=='string'||! /^[a-f0-9]{32}$/.test(input.salt)||! /^[a-f0-9]{64}$/.test(input.password)||!eq(await customTicket(input.salt,input.expires),input.ticket))return json({error:'Yêu cầu mật khẩu mới không hợp lệ.'},400);
+  if(typeof input.salt!=='string'||! /^[a-f0-9]{32}$/.test(input.salt)||! /^[a-f0-9]{64}$/.test(input.password)||!eq(await customTicket(input.salt,input.expires,reset),input.ticket))return json({error:'Yêu cầu mật khẩu mới không hợp lệ.'},400);
  }else if(! /^[A-Za-z0-9_-]{32}$/.test(input.password)||!eq(await ticketFor(input.password,input.expires),input.ticket))return json({error:'Mật khẩu tạo mới không hợp lệ.'},400);
  const windowMs=15*60000,windowId=Math.floor(now/windowMs);
- const bucket=await digest(cfg.rateKey+':owner-change:'+identity.email+':'+windowId);
+ const bucket=await digest(cfg.rateKey+(reset?':owner-session-reset:':':owner-change:')+identity.email+':'+windowId);
  const limit=await env.DB.prepare('INSERT INTO auth_attempts(bucket,expires_at,attempts) VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET attempts=attempts+1 RETURNING attempts').bind(bucket,(windowId+1)*windowMs).first();
  if(limit.attempts>5)return json({error:'Thử quá nhiều lần. Vui lòng đợi tối đa 15 phút.'},429);
- if(!eq(await passwordVerifier(cfg,identity,input.currentPassword),identity.hash))return json({error:'Mật khẩu hiện tại không đúng.'},400);
+ if(!reset&&!eq(await passwordVerifier(cfg,identity,input.currentPassword),identity.hash))return json({error:'Mật khẩu hiện tại không đúng.'},400);
  const salt=custom?input.salt:hex(crypto.getRandomValues(new Uint8Array(16))),hash=await passwordVerifier(cfg,{rotated:true,custom,salt},input.password);
  // Atomically require the actor's credential and session to remain current,
  // and the target's credential to match the prepared ticket. Same table and

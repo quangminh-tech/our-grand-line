@@ -1,3 +1,9 @@
+## V21
+- Direct password reset from an authenticated administrator session, no old password prompt.
+- Explicit separate reset action and short-lived session/target-bound ticket; legacy reauthentication APIs remain supported.
+- Independent reset rate bucket, same credential storage, no new migration.
+- Tests validate reset authorization, ticket/session binding, CSRF, concurrent reset, session invalidation and preserved data.
+
 ## V20
 - Editable password and confirmation fields for both managed accounts, optional random generation.
 - Browser PBKDF2 + server pepper; versioned verifier in existing credential table, legacy sign-in remains compatible.

@@ -352,3 +352,46 @@ assert.deepEqual(await(await call('/api/diary','GET',member2session)).json(),bef
 assert.equal(sql.prepare('SELECT count(*) n FROM surprise_letters').get().n,letterCount);
 assert.equal((await call(pushPath,'POST',member2session,{action:'enable',endpoint})).status,200);
 console.log('PASS: editable custom password, PBKDF2 client/server compatibility, previous credentials, admin reauth, target isolation, preserved diary and cards');
+
+// V21 explicit recovery from an existing authenticated administrator session.
+// No current-password field is submitted. A reset ticket is separate from a
+// reauthenticated change ticket and bound to the actor, target, salt and expiry.
+const resetTarget=recipientEmail;
+assert.equal((await call(ppath,'POST','',{action:'prepare-reset',targetEmail:resetTarget})).status,401);
+assert.equal((await call(ppath,'POST',member2session,{action:'prepare-reset',targetEmail:resetTarget})).status,403);
+assert.equal((await call(ppath,'POST',member2session,{action:'prepare-reset',targetEmail:configs[0].email})).status,403);
+assert.equal((await call(ppath,'POST',adminCustom,{action:'prepare-reset',targetEmail:resetTarget},{Origin:'https://evil.test'})).status,403);
+assert.equal((await call(ppath,'POST',adminCustom,{action:'prepare-reset',targetEmail:'unknown@example.test'})).status,400);
+const resetTicket=await(await call(ppath,'POST',adminCustom,{action:'prepare-reset',targetEmail:resetTarget})).json();
+const resetPassword='Test-only Cloud River 41';
+const resetPayload={action:'reset-custom',...resetTicket,password:await derive(resetPassword,resetTicket.salt)};
+assert.equal((await call(ppath,'POST','',resetPayload)).status,401);
+assert.equal((await call(ppath,'POST',member2session,resetPayload)).status,403);
+assert.equal((await call(ppath,'POST',adminCustom,resetPayload,{Origin:'https://evil.test'})).status,403);
+assert.equal((await call(ppath,'POST',adminCustom,{...resetPayload,targetEmail:configs[0].email})).status,400);
+assert.equal((await call(ppath,'POST',adminCustom,{...resetPayload,salt:'a'.repeat(32)})).status,400);
+assert.equal((await call(ppath,'POST',adminCustom,{...resetPayload,expires:0})).status,400);
+const oldActionTicket=await(await call(ppath,'POST',adminCustom,{action:'prepare-custom',targetEmail:resetTarget})).json();
+assert.equal((await call(ppath,'POST',adminCustom,{action:'reset-custom',...oldActionTicket,password:resetPayload.password})).status,400);
+const adminOtherLogin=await call('/api/auth/login','POST','',{email:configs[0].email,password:await credential(configs[0].email,customAdmin)});
+const adminOther=adminOtherLogin.headers.get('Set-Cookie').split(';')[0];
+assert.equal((await call(ppath,'POST',adminOther,resetPayload)).status,400);
+const resetResponses=await Promise.all([call(ppath,'POST',adminCustom,resetPayload),call(ppath,'POST',adminCustom,resetPayload)]);
+assert.equal(resetResponses.filter(r=>r.status===200).length,1);
+assert.equal(resetResponses.find(r=>r.status===200).headers.get('Set-Cookie'),null);
+assert.equal((await call('/api/auth/me','GET',member2session)).status,401);
+assert.equal((await call('/api/auth/me','GET',adminCustom)).status,200);
+assert.equal((await call(ppath,'POST',adminCustom,resetPayload)).status,400);
+const freshlyResetLogin=await call('/api/auth/login','POST','',{email:recipientEmail,password:await credential(recipientEmail,resetPassword)});
+assert.equal(freshlyResetLogin.status,200);const resetMemberSession=freshlyResetLogin.headers.get('Set-Cookie').split(';')[0];
+const ownTicket=await(await call(ppath,'POST',adminCustom,{action:'prepare-reset',targetEmail:configs[0].email})).json();
+const ownNew='Test-only Own Beacon 729';
+const ownPayload={action:'reset-custom',...ownTicket,password:await derive(ownNew,ownTicket.salt)};
+assert.equal((await call(ppath,'POST',adminCustom,ownPayload)).status,200);
+assert.equal((await call('/api/auth/me','GET',adminCustom)).status,401);
+assert.equal((await call('/api/auth/me','GET',adminOther)).status,401);
+assert.equal((await call('/api/auth/me','GET',resetMemberSession)).status,200);
+assert.equal((await call('/api/auth/login','POST','',{email:configs[0].email,password:await credential(configs[0].email,ownNew)})).status,200);
+assert.deepEqual(await(await call('/api/diary','GET',resetMemberSession)).json(),before);
+assert.equal(sql.prepare('SELECT count(*) n FROM surprise_letters').get().n,letterCount);
+console.log('PASS: V21 session-authorized administrator-only reset without current password; origin, session binding, target, ticket type, expiry, replay, concurrent resets, own credential and data preservation');

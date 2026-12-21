@@ -1,3 +1,30 @@
+# Our Grand Line V21 — Đặt lại mật khẩu không cần mật khẩu cũ
+
+## Nâng cấp ngay từ V20
+
+**Đừng đăng xuất Quang Minh trước khi nâng cấp nếu không nhớ mật khẩu hiện tại.** Cập nhật source, giữ nguyên domain, database, secrets và trình duyệt đang đăng nhập.
+
+1. Sao lưu D1, giải nén và chép đè source vào repository (không xóa file cấu hình).
+   ```bash
+   rsync -av --exclude='.git' "$HOME/Downloads/Our-Grand-Line-V21/" ./
+   npm test
+   ```
+2. Commit và Push origin, chạy GitHub Actions > Deploy Cloudflare trên main.
+3. V21 không cần migration mới nếu V20 đang hoạt động. Không chạy auth:setup hay push:setup. Đợi deploy xanh rồi tải lại trang (Cmd+Shift+R).
+4. Vào Cài đặt > Quản trị tài khoản > chọn một trong hai tài khoản. Nhập mật khẩu mới (ít nhất 12 ký tự), nhập lại, đánh dấu đã lưu, xác nhận. Không cần biết mật khẩu cũ.
+5. Nếu quên cả mật khẩu của chính mình, hãy đặt lại cho Nhã trước nếu cần, rồi tới Quang Minh. Lưu kỹ mật khẩu mới trước khi xác nhận vì app sẽ đăng xuất tài khoản Quang Minh. Chỉ tài khoản bị đặt lại mật khẩu phải đăng nhập lại. Nhã cần được thông báo và nhận mật khẩu riêng qua kênh an toàn; bật lại thông báo điện thoại nếu sử dụng.
+
+## Phân quyền và bảo mật
+
+- Chức năng reset trực tiếp chỉ chấp nhận phiên xác thực Quang Minh hiện còn hiệu lực, kiểm tra origin/CSRF, vé riêng có thời hạn 2 phút gắn với phiên, tài khoản mục tiêu, verifier hiện tại và salt. Ghi có CAS để tránh reset đồng thời và vô hiệu các phiên cũ của đúng tài khoản. Hạn mức reset riêng với các lần thử mật khẩu ở V20.
+- Đây là thay đổi chính sách bảo mật có chủ ý: người chiếm được phiên quản trị còn hiệu lực cũng có thể đặt lại mật khẩu. Không phải xác thực thứ hai. Không dùng máy công cộng, khóa máy khi rời đi, đăng xuất khi không sử dụng; OWASP khuyến cáo xác thực lại cho thao tác nhạy cảm. Nếu muốn tăng bảo mật, nên bổ sung cơ chế khôi phục độc lập hoặc MFA trong tương lai. Không có reset công khai, không có mật khẩu mặc định, không xem lại mật khẩu cũ. Nếu phiên đã hết hạn và không nhớ mật khẩu, bản này không giúp lấy lại phiên; cần quy trình khôi phục thông qua quyền Cloudflare.
+- Cơ chế lưu verifier, mật khẩu tự chọn, giới hạn ký tự ở UI, D1, hai popup và dữ liệu giữ nguyên như V20. Không rollback xuống V19 hoặc thấp hơn sau khi dùng custom credential. Không commit secret hoặc mật khẩu.
+- Đã kiểm thử API + SQLite và UI mô phỏng, bao gồm từ chối tài khoản thành viên, origin khác, ticket gắn với phiên khác/tài khoản khác, replay và reset đồng thời; chưa deploy production hoặc thử trên trình duyệt/iPhone thật.
+
+---
+
+## Tài liệu V20 và trước đó (tham khảo)
+
 # Our Grand Line V20 — Tự nhập mật khẩu
 
 ## Nâng cấp

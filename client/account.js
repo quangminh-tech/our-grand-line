@@ -33,11 +33,11 @@ function passwordForm(target){
  passwordTarget=target;
  const self=target.email===signedIn.email;
  letterModal(letterHeader(self?'Đổi mật khẩu':'Đặt lại mật khẩu',self?'Tài khoản quản trị viên':'Tài khoản thành viên')+
- '<form id="ownerPasswordForm" class="letter-form"><div class="account-target"><strong>'+esc(self?'Quang Minh':target.name)+'</strong><span>'+esc(target.email)+'</span></div><label>Mật khẩu hiện tại của Quang Minh<input type="password" name="currentPassword" maxlength="256" autocomplete="current-password" required></label><div class="password-candidate"><label>Mật khẩu mới<input id="ownerPasswordCandidate" name="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="256" required placeholder="Tự nhập mật khẩu mới"></label><div class="letter-compose-actions"><button type="button" class="letter-secondary" data-password-action="generate">Tạo ngẫu nhiên</button><button type="button" class="letter-secondary" data-password-action="show">Hiện</button><button type="button" class="letter-secondary" data-password-action="copy">Sao chép</button></div><label>Nhập lại mật khẩu mới<input name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="256" required placeholder="Xác nhận mật khẩu mới"></label></div><p class="letter-hint">Tự nhập ít nhất 12 ký tự (nên từ 15 ký tự), hoặc tạo ngẫu nhiên 32 ký tự. '+(self?'Lưu ở nơi an toàn trước khi xác nhận.':'Lưu và gửi riêng mật khẩu mới cho thành viên. Thành viên cần đăng nhập lại và bật lại thông báo điện thoại nếu sử dụng.')+'</p><label class="greeting-option"><span>Đã lưu mật khẩu mới ở nơi an toàn</span><input type="checkbox" name="saved" required></label><button class="letter-primary" type="submit" id="passwordConfirm">'+(self?'Đổi mật khẩu & đăng nhập lại':'Đặt lại mật khẩu')+'</button><p id="ownerPasswordError" class="letter-error" role="status"></p><button type="button" class="letter-secondary" data-password-action="open">Quay lại danh sách tài khoản</button></form>','password');
+ '<form id="ownerPasswordForm" class="letter-form"><div class="account-target"><strong>'+esc(self?'Quang Minh':target.name)+'</strong><span>'+esc(target.email)+'</span></div><p class="letter-hint">Đang sử dụng quyền quản trị Quang Minh. Không cần nhập mật khẩu cũ.</p><div class="password-candidate"><label>Mật khẩu mới<input id="ownerPasswordCandidate" name="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="256" required placeholder="Tự nhập mật khẩu mới"></label><div class="letter-compose-actions"><button type="button" class="letter-secondary" data-password-action="generate">Tạo ngẫu nhiên</button><button type="button" class="letter-secondary" data-password-action="show">Hiện</button><button type="button" class="letter-secondary" data-password-action="copy">Sao chép</button></div><label>Nhập lại mật khẩu mới<input name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="256" required placeholder="Xác nhận mật khẩu mới"></label></div><p class="letter-hint">Tự nhập ít nhất 12 ký tự (nên từ 15 ký tự), hoặc tạo ngẫu nhiên 32 ký tự. '+(self?'Lưu ở nơi an toàn trước khi xác nhận.':'Lưu và gửi riêng mật khẩu mới cho thành viên. Thành viên cần đăng nhập lại và bật lại thông báo điện thoại nếu sử dụng.')+'</p><label class="greeting-option"><span>Đã lưu mật khẩu mới ở nơi an toàn</span><input type="checkbox" name="saved" required></label><button class="letter-primary" type="submit" id="passwordConfirm">'+(self?'Đổi mật khẩu & đăng nhập lại':'Đặt lại mật khẩu')+'</button><p id="ownerPasswordError" class="letter-error" role="status"></p><button type="button" class="letter-secondary" data-password-action="open">Quay lại danh sách tài khoản</button></form>','password');
 }
 async function passwordRequest(input){
  const res=await fetch('/api/auth/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input),credentials:'same-origin',cache:'no-store'});
- const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error||'Không thể thực hiện thao tác.');return data;
+ const data=await res.json().catch(()=>({}));if(res.status===401)throw Error('Phiên quản trị đã hết hạn. Cần đăng nhập lại.');if(!res.ok)throw Error(data.error||'Không thể thực hiện thao tác.');return data;
 }
 function passwordMessage(message){const el=document.getElementById('ownerPasswordError');if(el)el.textContent=message}
 document.addEventListener('click',async e=>{
@@ -67,7 +67,6 @@ document.addEventListener('submit',async e=>{
  const newPassword=form.elements.newPassword.value;
  if(newPassword.length<12||newPassword.length>256||!newPassword.trim()){passwordMessage('Mật khẩu cần từ 12 đến 256 ký tự.');return}
  if(newPassword!==form.elements.confirmPassword.value){passwordMessage('Hai mật khẩu mới không khớp.');return}
- const currentPassword=form.elements.currentPassword.value;
  const target=passwordTarget,self=target.email===signedIn.email;
  if(self&&typeof cloudBusy!=='undefined'&&cloudBusy){passwordMessage('Đợi đồng bộ dữ liệu hoàn tất trước khi đổi mật khẩu.');return}
  if(self&&typeof cloudState!=='undefined'&&cloudState.dirty&&!confirm('Có nội dung chưa đồng bộ. Bản cục bộ vẫn được giữ. Tiếp tục đổi mật khẩu?'))return;
@@ -75,19 +74,18 @@ document.addEventListener('submit',async e=>{
  passwordBusy=true;form.querySelectorAll('button,input').forEach(b=>b.disabled=true);
  try{
   passwordMessage('Đang xác thực và đặt mật khẩu…');
-  const ticket=await passwordRequest({action:'prepare-custom',targetEmail:target.email});
+  const ticket=await passwordRequest({action:'prepare-reset',targetEmail:target.email});
   if(ticket.targetEmail!==target.email)throw Error('Tài khoản không hợp lệ.');
-  const currentCredential=await accountPasswordCredential(signedIn.email,currentPassword);
   const derived=await deriveAccountPassword(newPassword,ticket.salt);
   if(!letterDialog().open||letterViewMode!=='password'||passwordTarget!==target)return;
-  const result=await passwordRequest({action:'change-custom',currentPassword:currentCredential,password:derived,...ticket});form.reset();letterContent().innerHTML='';
+  const result=await passwordRequest({action:'reset-custom',password:derived,...ticket});form.reset();letterContent().innerHTML='';
 
   if(result.self){location.replace('/login.html');return}
   passwordTarget=null;
   if(letterDialog().open)passwordManager();
   toast('Đã đặt lại mật khẩu '+target.name+'. Hãy gửi mật khẩu mới riêng cho thành viên.');
  }
- catch(err){passwordMessage(err.message+' Nếu mạng gián đoạn, hãy kiểm tra mật khẩu mới đã lưu trước khi thử lại.');}
+ catch(err){passwordMessage(err.message);}
  finally{passwordBusy=false;form.querySelectorAll('button,input').forEach(b=>b.disabled=false)}
 });
 document.addEventListener('DOMContentLoaded',()=>letterDialog()?.addEventListener('close',()=>{
