@@ -20,7 +20,7 @@ function annualOccurrences(record, year = parse(today()).getFullYear()) {
 function profileMilestones() {
   return [
     ['birthday','Sinh nhật Khuê Nhã','🎂'],
-    ['partnerBirthday','Sinh nhật Minh Quang','🎂'],
+    ['partnerBirthday','Sinh nhật Quang Minh','🎂'],
     ['anniversary','Kỷ niệm yêu nhau','💗']
   ].filter(([key]) => d.profile[key]).map(([key,title,icon]) =>
     ({id:key,title,date:d.profile[key],category:key==='anniversary'?'Kỷ niệm':'Sinh nhật',icon,repeat:'Hằng năm',profileDate:true,fixed:true}));

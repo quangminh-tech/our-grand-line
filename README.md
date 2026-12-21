@@ -1,3 +1,30 @@
+# Our Grand Line V16 — Lời chúc theo dịp và popup mới
+
+## Cập nhật từ V15 (giữ nguyên dữ liệu)
+
+1. Sao lưu database hiện có trước khi chạy migration. Không tạo Worker hoặc D1 mới.
+2. Giải nén và chép đè nội dung thư mục V16 vào repository hiện có (không xóa .git, wrangler.jsonc, secrets).
+   - Từ thư mục repo trên Mac: `rsync -av --exclude='.git' "$HOME/Downloads/Our-Grand-Line-V16/" ./`
+3. Chạy `npm test` (Node 24). Commit và Push trên GitHub Desktop.
+4. GitHub Actions > Deploy Cloudflare > Run workflow > main > tick **apply_migrations** > Run workflow.
+   - V16 thêm migration 0003_greetings_push.sql, chỉ thêm hai cột và hai bảng; không xóa thiệp cũ, tài khoản hay nhật ký.
+   - Auto-deploy push có thể dừng vì migration chưa áp dụng, đây là chủ ý bảo vệ dữ liệu. Chạy workflow thủ công như trên.
+5. Không chạy lại auth:setup. Giữ nguyên mật khẩu và tên miền. Tên chữ ký/hiển thị Quang Minh được sửa trực tiếp ở phần trình bày.
+6. Chỉ khi muốn dùng thông báo đẩy: trên Mac, nếu chưa có wrangler.jsonc, chạy npm run configure với UUID D1 hiện tại. Chạy npm run cf:login nếu chưa đăng nhập Wrangler, rồi **npm run push:setup**, nhập YES in hoa. Chỉ chạy một lần (tạo lại khóa sẽ vô hiệu đăng ký cũ). Khóa chỉ đưa lên Worker secret, không commit.
+7. Khuê Nhã đăng nhập > Cài đặt > Thông báo > Thông báo lời chúc trên điện thoại > Bật. Cần đồng ý quyền trình duyệt. iPhone iOS 16.4 trở lên: mở Safari > Chia sẻ > Thêm vào màn hình chính, mở app từ icon rồi bật. Đăng xuất sẽ tắt thông báo trên thiết bị; có thể bật lại.
+
+## Dùng thiệp
+- Chủ tài khoản Quang Minh mở Thiệp bí mật, chọn dịp, bấm Dùng lời chúc mẫu, chỉnh nội dung và giờ gửi, sau đó Lưu lịch gửi.
+- Chào mừng: một lần. Đầu tuần: thứ Hai 08:00. Đầu tháng: ngày 1 lúc 08:00. Ngày lễ dương lịch và sinh nhật có thể lặp hằng năm. Lễ âm lịch, ngày chăm sóc, ngày đặc biệt chọn ngày thủ công, không tự dự đoán sức khỏe.
+- Các mẫu không tự gửi trước khi người quản lý lưu. Lưu lịch gửi dành cho việc lặp đúng mốc; Gửi ngay sẽ lấy hôm nay làm mốc lặp.
+- Thiệp đến hạn hiển thị nối tiếp, nút đóng ở trên và nút xác nhận/để sau luôn ở dưới; xác nhận mới lưu đã đọc. Thiệp chào mừng mới được ưu tiên đầu tiên.
+- Web Push gửi nội dung chung, không hiện nội dung thiệp trên màn hình khóa. Cron kiểm tra mỗi 5 phút, có thể trễ theo hệ điều hành/mạng; khi Nhã mở app, kiểm tra hộp thư mỗi phút. Lời nhắc cũ không bị gửi lặp nếu đã gửi thành công cho cùng kỳ và thiết bị. Giới hạn 5 thiết bị, 200 thiệp.
+- Đã kiểm thử lịch, quyền API, migration, VAPID và chống gửi trùng với dịch vụ push mô phỏng; chưa gửi thử trên thiết bị thật. Ưu tiên kiểm thử một thiệp hẹn gần sau deploy.
+
+---
+
+## Hướng dẫn bản V15 trở về trước (tham khảo lịch sử, không dùng để cài lại V16)
+
 # Our Grand Line V15 — Thiệp bí mật
 
 ## Nâng cấp từ app đang chạy (V13 hoặc V14)
@@ -74,7 +101,7 @@ Nếu V13 chưa cài đặt đăng nhập/migration, đọc phần cài đặt m
 
 # Cài đặt mới (hướng dẫn V13, vẫn áp dụng cho V14 nếu chưa có AUTH_USERS) 
 
-Ứng dụng riêng của Minh Quang và Khuê Nhã. Cloudflare Worker `our-grand-line`, D1 `grand-line-db`, GitHub Actions. Giữ nguyên dữ liệu V12 và owner `grand-line-private`. Không cần Cloudflare Zero Trust, Access OTP, VPS hay domain trả phí.
+Ứng dụng riêng của Quang Minh và Khuê Nhã. Cloudflare Worker `our-grand-line`, D1 `grand-line-db`, GitHub Actions. Giữ nguyên dữ liệu V12 và owner `grand-line-private`. Không cần Cloudflare Zero Trust, Access OTP, VPS hay domain trả phí.
 
 ## Trang login
 
@@ -108,7 +135,7 @@ npm run configure
 npm run auth:setup
 ```
 - configure hỏi UUID D1 hiện có; lấy từ Cloudflare > Storage & databases > D1 > grand-line-db.
-- auth:setup hỏi email thật của Minh Quang và Khuê Nhã, sau đó xác nhận YES.
+- auth:setup hỏi email thật của Quang Minh và Khuê Nhã, sau đó xác nhận YES.
 - Script tạo hai mật khẩu ngẫu nhiên mạnh (32 ký tự base64url), tính salted SHA-256 hash trên Mac và gửi CHỈ hash tới Worker secret AUTH_USERS. Mật khẩu được in một lần trên terminal sau khi Wrangler xác nhận thành công. Lưu ngay vào password manager. Không đưa vào GitHub hay gửi ảnh.
 - Đừng dùng mật khẩu Gmail. Không sửa thủ công secret để đặt mật khẩu ngắn/đoán được. Thiết kế dựa trên mật khẩu ngẫu nhiên entropy cao để phù hợp CPU Workers Free; không phù hợp cho mật khẩu tùy ý yếu. Chạy lại auth:setup sẽ cấp lại cả hai mật khẩu, vô hiệu phiên cũ.
 - Wrangler secret put tạo phiên bản deployment của Worker đang tồn tại; không cập nhật source code V12 ở bước này. V12 vẫn hoạt động theo access cũ. Khi V13 lên, không có secret hợp lệ thì API đóng truy cập.

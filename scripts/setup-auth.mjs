@@ -7,12 +7,12 @@ const rl=createInterface({input:process.stdin,output:process.stdout});
 const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 let people;
 try{
- const a=(await rl.question('Email Minh Quang: ')).trim().toLowerCase();
+ const a=(await rl.question('Email Quang Minh: ')).trim().toLowerCase();
  const b=(await rl.question('Email Khuê Nhã: ')).trim().toLowerCase();
  if(!emailPattern.test(a)||!emailPattern.test(b)||a===b)throw Error('Cần hai địa chỉ email khác nhau và hợp lệ.');
  const confirm=await rl.question('Tạo hai mật khẩu ngẫu nhiên mới? Nếu chạy lại sẽ đổi mật khẩu cả hai. Nhập YES: ');
  if(confirm!=='YES'){console.log('Đã hủy.');process.exit(0)}
- people=[{email:a,name:'Minh Quang'},{email:b,name:'Khuê Nhã'}];
+ people=[{email:a,name:'Quang Minh'},{email:b,name:'Khuê Nhã'}];
 }finally{rl.close()}
 const rows=people.map(p=>{
  const password=randomBytes(24).toString('base64url'),salt=randomBytes(16).toString('hex');

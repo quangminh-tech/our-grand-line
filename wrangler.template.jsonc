@@ -12,5 +12,10 @@
       "migrations_dir": "drizzle"
     }
   ],
-  "keep_vars": true
+  "keep_vars": true,
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  }
 }

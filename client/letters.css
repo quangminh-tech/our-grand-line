@@ -49,3 +49,20 @@ dialog.letter-dialog{border:0;border-radius:22px;padding:0;max-width:min(650px,c
 :root[data-voyage-motion="off"] .letter-heart{animation:none}
 @media(prefers-reduced-motion:reduce){.letter-heart{animation:none}}
 @media(max-width:650px){.secret-letter-button{margin-left:0;width:100%;white-space:normal}.voyage-settings-top{flex-wrap:wrap}.letter-header,.letter-form,.letter-list{padding-left:15px;padding-right:15px}.letter-admin-bar{padding:14px;gap:13px}.letter-admin-item{flex-wrap:wrap}.letter-admin-actions{width:100%}.letter-paper{margin:12px 15px 0;padding:18px 19px 25px}.letter-art{height:132px}.letter-art img{width:170px}.letter-message{font-size:16px}.letter-form-row{grid-template-columns:1fr}.letter-dialog .letter-button{width:auto}}
+
+/* Keep controls visible; only stationery content scrolls. */
+dialog.letter-dialog.letter-reader{overflow:hidden;max-height:calc(100dvh - 24px)}
+.letter-reader #letterContent{display:flex;flex-direction:column;max-height:calc(100dvh - 24px);min-height:0;overflow:hidden}
+.letter-reader .romantic-letter{display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 24px);padding:0}
+.letter-reader-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--letter-paper);border-bottom:1px solid var(--letter-edge);flex:none;color:var(--letter-accent);font-size:13px;font-weight:700;text-align:left}
+.letter-reader-top .letter-close{width:42px;height:42px}
+.letter-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;flex:1 1 auto;padding-bottom:25px;scrollbar-width:thin}
+.letter-reader .letter-card-footer{flex:none;background:var(--letter-paper);margin:0;padding:12px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--letter-edge);gap:8px}
+.letter-reader .letter-card-footer button{min-height:44px}
+.letter-reader .letter-card-footer small{line-height:1.3}
+.letter-reader .letter-art{height:125px}
+.letter-reader .letter-art img{width:168px}
+.letter-dialog .letter-header{position:sticky;top:0;z-index:3}
+@media(max-width:520px){dialog.letter-dialog{max-width:calc(100vw - 16px);border-radius:18px}.letter-reader .letter-paper{margin:10px 10px 0;padding:18px 17px 27px}.letter-reader .letter-message{line-height:1.65}.letter-reader .letter-card-footer{padding:9px 10px max(9px,env(safe-area-inset-bottom))}.letter-reader .letter-card-footer small{font-size:10px}.letter-reader .letter-art{height:104px}.letter-reader .letter-art img{width:140px}}
+
+.letter-preset{display:flex;align-items:end;gap:10px}.letter-preset label{flex:1;min-width:0}.letter-preset button{min-height:42px}

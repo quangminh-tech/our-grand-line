@@ -55,7 +55,7 @@ async function login(request,env,cfg){
  if(previous)statements.push(env.DB.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await digest(previous)));
  statements.push(env.DB.prepare('INSERT INTO auth_sessions(token_hash,email,credential_id,expires_at) VALUES(?,?,?,?)').bind(await digest(t),u.email,await digest(u.hash),now+age*1000));
  await env.DB.batch(statements);
- return authReply({name:u.name},200,setSessionCookie(t,age,input.remember===true));
+ return authReply({name:canManageLetters(u)?'Quang Minh':u.name},200,setSessionCookie(t,age,input.remember===true));
 }
 async function logout(request,env){
  if(!safePost(request))return authReply({error:'Yêu cầu không hợp lệ.'},403);

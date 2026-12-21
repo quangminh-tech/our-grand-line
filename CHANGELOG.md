@@ -1,3 +1,10 @@
+## V16
+- Reader popup separates scrollable card from fixed close and action controls.
+- Correct Quang Minh signature and account display; legacy finance keys preserved.
+- Editable occasion presets, weekly/monthly/yearly schedules, welcome priority.
+- Optional recipient-authorized Web Push, five-minute Cron, generic lock-screen alert, dedupe and device unsubscribe.
+- Additive migration 0003; existing diary, letters and credentials retained.
+
 ## V15
 - Sender-only secret card settings, enforced on Worker sessions.
 - Scheduled/sent-now/recurring cards, preview, editing before release and delete.
