@@ -147,3 +147,5 @@ h1{font-size:28px}
 @media(max-width:1050px){.cycle-event-body{grid-template-columns:1fr}.cycle-task-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:800px){main{padding:13px 12px 22px}h1{font-size:24px}.merry-hero{min-height:128px!important;padding:14px}.merry-hero h2{font-size:25px}.merry-hero .hero-copy{max-width:58%}.cycle-event-head h2{font-size:18px}.cycle-event-head{padding:11px}.cycle-event-body{padding:10px}.cycle-task-grid{grid-template-columns:1fr 1fr}.dashboard-grid{grid-template-columns:1fr}.pig-stage-wrap{width:108px;height:108px}.pig-sprite.pig-image{width:106px;height:106px}.stats{gap:8px}.stat{padding:11px}.pref-highlight-grid .pref-tile{min-height:60px}.pref-highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.pig-fed .pig-scale,.pig-coin{animation:none}.pig-coin{display:none}.pig-scale{transition:none}}
+
+.venue-map{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;color:inherit;border:1px solid currentColor;border-radius:10px;padding:7px 10px}
