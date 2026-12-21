@@ -57,9 +57,10 @@ function maybeShowLetter(){
  if(!eventPopupEnabled)return;
  const l=letterInbox.find(l=>!l.read&&!letterDismissed.has(letterKey(l)));if(l)showRecipientLetter(l);
 }
+let letterLastPoll=0;
 async function pollLetters(manual=false){
- if(!letterAccount||canOpenLetters()||letterPolling||(!manual&&document.visibilityState==='hidden'))return;
- const email=letterAccount.email;letterPolling=true;
+ if(!letterAccount||canOpenLetters()||letterPolling||(!manual&&(document.visibilityState==='hidden'||Date.now()-letterLastPoll<30000)))return;
+ const email=letterAccount.email;letterPolling=true;letterLastPoll=Date.now();
  try{const result=await letterReq('inbox');if(letterAccount?.email!==email)return;letterInbox=result.letters||[];eventPopupEnabled=result.eventPopup!==false;updateLetterBadge();if(!manual)maybeShowLetter()}
  catch(e){if(manual)toast(e.message);else maybeShowLetter()}
  finally{letterPolling=false}
@@ -124,7 +125,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.getElementById('letterInboxBtn')?.addEventListener('click',async()=>{await pollLetters(true);showLetterInbox()});
  letterDialog()?.addEventListener('close',()=>{if(!letterDialog().open){letterViewMode='';letterActive=null;setTimeout(maybeShowLetter,350)}});
  document.getElementById('modal')?.addEventListener('close',()=>setTimeout(maybeShowLetter,350));
- setInterval(()=>{pollLetters();maybeShowLetter()},60000);
+ setInterval(()=>{pollLetters();maybeShowLetter()},120000);
  setTimeout(maybeShowLetter,3500);
 });
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollLetters()});

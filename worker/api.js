@@ -90,7 +90,14 @@ async function diaryApi(request,env,owner,editor){
   if(!owner)return json({error:'Yêu cầu đăng nhập chủ sở hữu.'},401);
   if(!env.DB)return json({error:'CSDL chưa sẵn sàng.'},503);
   try{
-    if(request.method==='GET')return json(await readSnapshot(env.DB,owner));
+    if(request.method==='GET'){
+      const known=new URL(request.url).searchParams.get('revision');
+      if(known&&known.length<=64){
+        const head=await env.DB.prepare('SELECT rev FROM diary_heads WHERE owner=?').bind(owner).first();
+        if(head?.rev===known)return json({revision:known,unchanged:true});
+      }
+      return json(await readSnapshot(env.DB,owner));
+    }
     if(request.method!=='PUT')return json({error:'Phương thức không hỗ trợ'},405);
     if(request.headers.get('Origin')!==new URL(request.url).origin||!request.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'Yêu cầu không hợp lệ'},403);
     const body=await request.text();

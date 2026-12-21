@@ -1,3 +1,8 @@
+## V24
+- D1-first authenticated startup, removes manual diary sync/restore controls.
+- Conditional revision requests, no idle diary polling, backoff and conflict-aware merge.
+- Local recovery copies for legacy unsent data, preserved member export.
+
 ## V23
 - Appearance: stable direct controls, account-specific persistent theme/intensity/motion/avatar, new themes, sidebar/drawer fixes.
 - Shared diary: foreground 20-second sync, fresh-device join, visible state, no silent overwrite of dirty data.

@@ -79,6 +79,10 @@ assert.deepEqual(saved.data.periods,data.periods);
 assert.equal(sql.prepare('select count(*) as count from fund_entries').get().count,2);
 assert.equal((await req('GET','owner2')).status,200);
 assert.equal((await(await req('GET','owner2')).json()).revision,revision);
+assert.deepEqual(await(await call('/api/diary?revision='+revision,'GET',cookies.owner2)).json(),{revision,unchanged:true});
+assert.equal((await(await call('/api/diary?revision=old-version','GET',cookies.owner2)).json()).revision,revision);
+assert.equal((await call('/api/diary?revision='+revision,'GET')).status,401);
+
 assert.equal((await req('PUT','owner1',{revision:null,data})).status,409);
 const bad=structuredClone(data);bad.fundAllocations[0].amount=900000;
 assert.equal((await req('PUT','owner1',{revision,data:bad})).status,422);

@@ -1,3 +1,16 @@
+# Our Grand Line V24 — D1-first, không polling nhật ký
+
+- Giữ nguyên Worker và D1, không có migration mới so với V23.
+- Mở app sau đăng nhập: GET D1 một lần, hiển thị nhật ký chung; không cần bật/tắt đồng bộ. Cả hai tài khoản cùng dùng bản D1.
+- Nếu thiết bị trước đây lưu dữ liệu chưa gửi, giữ bản dự phòng cục bộ trước khi mở bản D1; tải bản dự phòng trong Cài đặt. Không xoá cache trước khi xuất bản sao.
+- Thay đổi gửi tự động bằng PUT, debounce 350ms và revision CAS. Nếu mất mạng, giữ bản chờ gửi trên thiết bị; nếu sửa cùng lúc, hợp nhất khi có base và không trùng nội dung, nếu xung đột thì giữ bản chờ đối soát.
+- Không polling nhật ký lúc idle. Mở app, quay lại cửa sổ hoặc tương tác sau 30 giây mới kiểm tra; focus/visibility coalesce 5 giây. Kiểm tra bằng revision, chỉ tải cả snapshot nếu có thay đổi. Thiệp sự kiện kiểm tra tối đa mỗi 2 phút khi tab hiện; push giữ nguyên.
+- Bỏ nút bật, tạm dừng, tải lại thủ công và khôi phục snapshot trên cả hai tài khoản. Nhã chỉ có trạng thái và xuất bản sao. Quang Minh vẫn quản trị tài khoản/thiệp như cũ.
+- Deploy: sao lưu D1 và xuất JSON từ các thiết bị có dữ liệu chưa gửi; chép đè source giữ cấu hình/secrets, npm test, commit/push, chạy Deploy Cloudflare. Nếu đã áp dụng 0006 ở V23 không cần tick apply_migrations. Tải lại cả hai thiết bị. Không chạy auth:setup.
+- Đây là CSR + API, không dùng SSR hay DB trực tiếp từ browser; không đồng bộ tức thời khi tab không tương tác. Các thao tác ghi vẫn sử dụng snapshot có revision, không phải API CRUD từng bản ghi. Chưa thử production/iPhone thật.
+
+---
+
 # Our Grand Line V23 — Giao diện ổn định & đồng bộ hai thiết bị
 
 **Nâng cấp từ source GitHub người dùng cung cấp (có danh mục Quán hai đứa muốn lưu).**

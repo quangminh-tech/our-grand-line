@@ -57,7 +57,7 @@ window.addEventListener('focus',flushVoyagePrefs);
 function voyageOwnerActions(){return (canOpenLetters()?'<div class="greeting-owner-actions"><button type="button" class="secret-letter-button" data-letter-action="greeting-manage">☀️ Lời chúc tự động</button><button type="button" class="secret-letter-button" data-letter-action="manage">💌 Thiệp sự kiện</button>'+ownerPasswordButton()+'</div>':'')}
 function refreshVoyageAccountActions(){const node=document.getElementById('voyageOwnerActions');if(node)node.innerHTML=voyageOwnerActions()}
 function voyageSettings(){
- const tabs=[['appearance','Giao diện'],['care','Checklist chăm sóc'],['notices','Nhắc nhở'],['privacy','Riêng tư']];
+ const tabs=[['appearance','Giao diện'],['care','Checklist chăm sóc'],['notices','Nhắc nhở'],['privacy',canManageDiary()?'Riêng tư':'Bản sao']];
  return '<div class="voyage-settings"><div class="voyage-settings-top"><img src="app-icon-192.png" alt=""><div><h2>Quản lý hải trình</h2><p>Tùy chỉnh không gian của hai đứa</p></div>'+'<div id="voyageOwnerActions">'+voyageOwnerActions()+'</div>'+'</div><div class="voyage-settings-tabs" role="group" aria-label="Mục cài đặt">'+tabs.map(([id,name])=>'<button type="button" class="'+(voyageSettingsTab===id?'active':'')+'" aria-pressed="'+(voyageSettingsTab===id)+'" data-voyage-tab="'+id+'">'+name+'</button>').join('')+'</div><div data-voyage-panel="'+voyageSettingsTab+'">'+(voyageSettingsTab==='appearance'?appearancePanel():voyageSettingsTab==='care'?careTemplatePanel():notificationSettings())+'</div></div>';
 }
 function appearancePanel(){
@@ -68,7 +68,7 @@ function careTemplatePanel(){
  return '<section class="card voyage-panel"><h2>Việc chăm sóc theo giai đoạn</h2><p class="muted">Thêm, sửa, sắp xếp hoặc bỏ việc gợi ý. Mẫu dùng chung khi nhật ký đã đồng bộ; lịch sử đã ghi không bị xoá.</p><div class="care-template-grid">'+Object.entries(carePhaseLabel).map(([phase,name])=>{const rows=careRows(phase);return '<article class="care-template-card"><span class="care-phase '+phase+'">'+name+'</span><strong>'+rows.length+' việc</strong><ul>'+rows.slice(0,3).map(r=>'<li>'+esc(r.text)+'</li>').join('')+'</ul><button type="button" class="mini" data-care-edit="'+phase+'">Chỉnh checklist</button></article>'}).join('')+'</div></section>';
 }
 function openCareTemplate(phase){
- if(!Object.hasOwn(carePhaseLabel,phase))return;
+ if(!cloudStarted||!Object.hasOwn(carePhaseLabel,phase))return;
  const rows=careRows(phase);
  const rowHtml=r=>'<div class="template-row" data-template-id="'+esc(r.id)+'"><input aria-label="Nội dung việc" type="text" maxlength="160" required value="'+esc(r.text)+'"><button type="button" class="mini" aria-label="Di chuyển lên" data-template-up>↑</button><button type="button" class="mini" aria-label="Di chuyển xuống" data-template-down>↓</button><button type="button" class="mini" aria-label="Bỏ việc" data-template-remove>×</button></div>';
  modal('Checklist · '+carePhaseLabel[phase],'<p class="muted">Chỉnh danh sách mặc định cho giai đoạn này. Tối đa 15 việc.</p><div id="careTemplateRows">'+rows.map(rowHtml).join('')+'</div><div class="actions"><button type="button" class="secondary" data-template-add>+ Thêm việc</button><button type="button" class="mini" data-template-reset>Về mẫu ban đầu</button></div>',(_x,f)=>{
