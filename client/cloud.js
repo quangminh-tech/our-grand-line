@@ -36,12 +36,10 @@ function cloudMerge(base,local,remote){
  return merge(cloudContent(base),cloudContent(local),cloudContent(remote));
 }
 function persistCloud(){try{localStorage.setItem(CLOUD_KEY,JSON.stringify(cloudState))}catch{}}
-function updateCloudBadge(){
- const button=document.getElementById('cloudBadge');
- if(button){button.disabled=!canManageDiary();button.textContent=cloudState.enabled?(cloudConflict?'⚠ Xung đột':cloudBusy?'☁ Đang đồng bộ':cloudState.dirty?'☁ Chờ lưu':cloudMessage.startsWith('Có bản mới')?'☁ Có bản mới':cloudReady&&!cloudMessage.startsWith('Chưa đồng bộ')?'☁ D1':'☁ Chưa kết nối'):'☁ Chưa đồng bộ';button.title=cloudMessage;button.setAttribute('aria-label',cloudMessage);button.classList.toggle('cloud-alert',cloudConflict||cloudState.dirty||!cloudState.enabled||!cloudReady||cloudMessage.startsWith('Chưa đồng bộ'))}
+function updateCloudStatus(){
  const status=document.getElementById('cloudStatus');if(status)status.textContent=cloudMessage+(localStorage.getItem('grandline-before-d1-pull')?' · Có bản dự phòng trong Cài đặt':'');const detail=document.getElementById('cloudRevision');if(detail)detail.textContent=cloudState.revision?'Phiên bản: '+cloudState.revision.slice(0,8)+(cloudLastCheck?' · Kiểm tra '+new Date(cloudLastCheck).toLocaleTimeString('vi-VN'):''):'Chưa kết nối bản chung';
 }
-function cloudStatus(message){cloudMessage=message;updateCloudBadge()}
+function cloudStatus(message){cloudMessage=message;updateCloudStatus()}
 function cloudExportBackup(){const backup=localStorage.getItem('grandline-before-d1-pull');if(!backup){toast('Chưa có bản dự phòng.');return}const archived=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('grandline-recovery-'))archived.push({key:k,raw:localStorage.getItem(k)})}if(archived.length)download('our-grand-line-recovery.json',JSON.stringify({latest:backup,archived},null,2),'application/json');else download('our-grand-line-before-d1-pull.json',backup,'application/json')}
 function cloudSettings(){
  if(!canManageDiary())return '<p id="cloudStatus" role="status">'+esc(cloudMessage)+'</p><small id="cloudRevision">'+esc(cloudState.revision?'Phiên bản: '+cloudState.revision.slice(0,8):'Chưa kết nối bản chung')+'</small><p class="muted">Nhật ký tự lưu và đồng bộ khi có mạng. Có thể tải bản sao để giữ dữ liệu của mình.</p>';
@@ -56,7 +54,7 @@ async function cloudRequest(method,data,knownRevision=null){
 }
 function cloudQueue(){
  if(!cloudStarted)return;
- cloudState.dirty=true;persistCloud();updateCloudBadge();
+ cloudState.dirty=true;persistCloud();updateCloudStatus();
  if(cloudReady&&!cloudConflict){clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudFlush,350)}
 }
 async function cloudFlush(){
@@ -74,7 +72,7 @@ async function cloudFlush(){
   cloudFailures++;cloudRetryAfter=Date.now()+Math.min(60000,3000*2**Math.min(cloudFailures-1,5));
   if(error.status===409){cloudStatus('Có bản mới trên D1 · chờ kiểm tra thay đổi');setTimeout(()=>cloudInitialize(true),Math.max(0,cloudRetryAfter-Date.now()))}
   else cloudStatus('Chưa đồng bộ: '+error.message);
- }finally{cloudBusy=false;updateCloudBadge()}
+ }finally{cloudBusy=false;updateCloudStatus()}
  if(cloudState.enabled&&!cloudConflict&&cloudState.dirty&&cloudMessage==='Có thay đổi đang chờ lưu')cloudQueue();
 }
 // Legacy manual snapshot operations are disabled for both accounts.
@@ -119,7 +117,7 @@ async function cloudInitialize(force=false){
   if(remote.data&&!cloudState.dirty)cloudRememberBase(readDiaryData(remote.data,defaults()),remote.revision);
   cloudReady=true;cloudRemote=!!remote.data;if(!cloudState.dirty){cloudFailures=0;cloudRetryAfter=0}cloudStatus(cloudState.dirty?'Chờ lưu thay đổi cục bộ':'Đã đồng bộ CSDL riêng tư');
  }catch(error){cloudFailures++;cloudRetryAfter=Date.now()+Math.min(60000,3000*2**Math.min(cloudFailures-1,5));cloudStatus('Chưa đồng bộ: '+error.message)}
- finally{cloudBusy=false;updateCloudBadge();if(cloudReady&&cloudState.dirty&&!cloudConflict&&!cloudMessage.startsWith('Có bản mới'))cloudFlush()}
+ finally{cloudBusy=false;updateCloudStatus();if(cloudReady&&cloudState.dirty&&!cloudConflict&&!cloudMessage.startsWith('Có bản mới'))cloudFlush()}
 }
 // No diary polling while idle. Coalesce focus, navigation and interaction events.
 function cloudOnActivity(resume=false){
@@ -127,7 +125,7 @@ function cloudOnActivity(resume=false){
  if(cloudStarted&&cloudState.enabled)cloudInitialize(resume);
  else if(typeof signedIn!=='undefined'&&signedIn){cloudLastCheck=Date.now();cloudJoinFreshDevice()}
 }
-document.addEventListener('DOMContentLoaded',updateCloudBadge);
+document.addEventListener('DOMContentLoaded',updateCloudStatus);
 window.addEventListener('focus',()=>cloudOnActivity(true));
 window.addEventListener('online',()=>{cloudRetryAfter=0;cloudLastCheck=0;cloudOnActivity(true)});
 window.addEventListener('pageshow',()=>cloudOnActivity(true));
@@ -173,8 +171,8 @@ async function cloudJoinFreshDevice(){
   cloudState={enabled:true,revision:remote.revision,dirty:false};cloudRememberBase(next,remote.revision);persistCloud();cloudReady=true;cloudStarted=true;cloudConflict=false;cloudRemote=true;
   cloudStatus('Đã tải nhật ký D1'+(cloudRecovery?' · Có bản cục bộ đã sao lưu':''));render();
  }catch(error){cloudStatus('Chưa tải được D1: '+error.message)}
- finally{cloudBusy=false;updateCloudBadge();if(cloudStarted&&cloudState.dirty)cloudFlush()}
+ finally{cloudBusy=false;updateCloudStatus();if(cloudStarted&&cloudState.dirty)cloudFlush()}
 }
-function openCloudSettings(){if(!canManageDiary())return;voyageSettingsTab='privacy';go('settings')}
+
 
 

@@ -35,13 +35,16 @@ function goalFundPanel(){
  const s=ledgerSummary(d);
  return '<section class="card full">'+dashboardHeading('Quỹ theo mục tiêu',btn('Quản lý mục tiêu','go:wishlist','mini'))+'<div class="linked-metrics"><div><small>Đã phân bổ</small><strong>'+money(s.reserved)+'</strong></div><div><small>Chưa phân bổ</small><strong>'+money(s.unallocated)+'</strong></div></div><div class="linked-cards">'+d.wishlist.map(w=>goalCard(w,s)).join('')+'</div></section>';
 }
-function allocationEdit(goalId){
- const goal=d.wishlist.find(w=>w.id===goalId);if(!goal)return;
- const available=ledgerSummary(d).unallocated;
- modal('Phân bổ vào '+goal.title,'<div class="consent-note">Quỹ chưa phân bổ: <b>'+money(available)+'</b>. Đây là chuyển nội bộ, không tăng hay giảm số dư heo.</div>'+field('amount','Số tiền dành cho mục tiêu','number','',true)+field('date','Ngày','date',today(),true),x=>{
-  const amount=Number(x.amount),row={id:uid(),goalId,date:x.date,amount};
-  if(!validDate(x.date)||!Number.isSafeInteger(amount)||amount<=0||!validateRelated({...d,fundAllocations:[...d.fundAllocations,row]}))return false;
-  d.fundAllocations.push(row);return 'Đã dành tiền cho mục tiêu ♡';
+function allocationEdit(goalId,id){
+ const goal=d.wishlist.find(w=>w.id===goalId),old=id?d.fundAllocations.find(r=>r.id===id&&r.goalId===goalId):null;if(!goal||(id&&!old))return;
+ const available=ledgerSummary(d).unallocated+Number(old?.amount||0);
+ modal((id?'Sửa phân bổ vào ':'Phân bổ vào ')+goal.title,'<div class="consent-note">Số tiền có thể phân bổ: <b>'+money(available)+'</b>. Đây là chuyển nội bộ, không tăng hay giảm số dư heo.</div>'+field('amount','Số tiền dành cho mục tiêu','number',old?.amount??'',true)+field('date','Ngày','date',old?.date||today(),true),x=>{
+  const amount=Number(x.amount),row={...old,id:id||uid(),goalId,date:x.date,amount};
+  if(!validDate(x.date)||!Number.isSafeInteger(amount)||amount<=0){toast('Kiểm tra ngày và số tiền.');return false}
+  if(id&&!d.fundAllocations.some(r=>r.id===id))return false;
+  const next=id?d.fundAllocations.map(r=>r.id===id?row:r):[...d.fundAllocations,row];
+  if(!validateRelated({...d,fundAllocations:next}))return false;
+  d.fundAllocations=next;return id?'Đã sửa phân bổ':'Đã dành tiền cho mục tiêu ♡';
  });
 }
 function goalDetail(id){
@@ -50,8 +53,8 @@ function goalDetail(id){
  $('#modalTitle').textContent=w.title;
  const form=$('#modalForm');form.className='fields';form.onsubmit=e=>e.preventDefault();
  form.innerHTML='<div class="linked-metrics"><div><small>Đã dành</small><strong>'+money(p.saved)+'</strong></div><div><small>Còn thiếu</small><strong>'+money(p.left)+'</strong></div></div>'+
- '<h3>Giao dịch liên quan</h3>'+rows.map(r=>entry(r.type+' · '+money(r.amount),fmt(r.date)+' · '+r.person,'🪙')).join('')+
- '<h3>Phân bổ từ heo</h3>'+alloc.map(r=>entry(money(r.amount),fmt(r.date),'💗',delBtn('fundAllocations',r.id))).join('')+
+ '<h3>Giao dịch liên quan</h3>'+rows.map(r=>entry(r.type+' · '+money(r.amount),fmt(r.date)+' · '+r.person,'🪙',editBtn('fund',r.id)+delBtn('fund',r.id))).join('')+
+ '<h3>Phân bổ từ heo</h3>'+alloc.map(r=>entry(money(r.amount),fmt(r.date),'💗',btn('Sửa','allocate:'+esc(id)+':'+esc(r.id),'mini')+delBtn('fundAllocations',r.id))).join('')+
  (!rows.length&&!alloc.length?'<p class="muted">Chưa có giao dịch liên quan.</p>':'')+btn('Đóng','close','secondary');$('#modal').showModal();
 }
 function healthCaseEditor(id){
@@ -70,10 +73,13 @@ function medicationEdit(caseId,id){
   if(!validateRelated({...d,medications:next}))return false;d.medications=next;return true;
  });
 }
-function medicationLog(id){
- const m=d.medications.find(x=>x.id===id);if(!m)return;
- modal('Ghi nhận '+m.title,field('date','Ngày','date',today(),true)+field('time','Giờ','time',new Date().toTimeString().slice(0,5))+field('status','Trạng thái tự ghi nhận','select','Đã dùng theo đơn',false,['Đã dùng theo đơn','Chưa dùng','Không chắc'])+field('note','Ghi chú / cảm nhận','textarea'),x=>{
-  if(!validDate(x.date)||x.date>today()){toast('Chọn ngày thực tế');return false}d.medicationLogs.push({...x,id:uid(),medicationId:id});return true;
+function medicationLog(id,logId){
+ const m=d.medications.find(x=>x.id===id),old=logId?d.medicationLogs.find(x=>x.id===logId&&x.medicationId===id):null;if(!m||(logId&&!old))return;
+ modal((logId?'Sửa ghi nhận ':'Ghi nhận ')+m.title,field('date','Ngày','date',old?.date||today(),true)+field('time','Giờ','time',old?.time??new Date().toTimeString().slice(0,5))+field('status','Trạng thái tự ghi nhận','select',old?.status||'Đã dùng theo đơn',false,['Đã dùng theo đơn','Chưa dùng','Không chắc'])+field('note','Ghi chú / cảm nhận','textarea',old?.note||''),x=>{
+  if(!validDate(x.date)||x.date>today()){toast('Chọn ngày thực tế');return false}
+  if(logId&&!d.medicationLogs.some(r=>r.id===logId))return false;
+  const row={...old,...x,id:logId||uid(),medicationId:id},next=logId?d.medicationLogs.map(r=>r.id===logId?row:r):[...d.medicationLogs,row];
+  if(!validateRelated({...d,medicationLogs:next}))return false;d.medicationLogs=next;return true;
  });
 }
 function linkedHealthPanel(){
@@ -88,7 +94,7 @@ function linkedHealthPanel(){
 function medicationHistory(id){
  const m=d.medications.find(x=>x.id===id);if(!m)return;
  const form=$('#modalForm');$('#modalTitle').textContent=m.title+' · Nhật ký';form.className='fields';form.onsubmit=e=>e.preventDefault();
- form.innerHTML=(d.medicationLogs.filter(r=>r.medicationId===id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).map(r=>entry(r.status,fmt(r.date)+(r.time?' · '+r.time:'')+(r.note?' · '+r.note:''),'📝',delBtn('medicationLogs',r.id))).join('')||'<p>Chưa có bản ghi.</p>')+btn('Đóng','close','secondary');$('#modal').showModal();
+ form.innerHTML=(d.medicationLogs.filter(r=>r.medicationId===id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).map(r=>entry(r.status,fmt(r.date)+(r.time?' · '+r.time:'')+(r.note?' · '+r.note:''),'📝',btn('Sửa','medLog:'+esc(id)+':'+esc(r.id),'mini')+delBtn('medicationLogs',r.id))).join('')||'<p>Chưa có bản ghi.</p>')+btn('Đóng','close','secondary');$('#modal').showModal();
 }
 function relationDiagnostics(){
  const errors=relationErrors(d),total=diaryLists.reduce((n,k)=>n+(d[k]?.length||0),0);

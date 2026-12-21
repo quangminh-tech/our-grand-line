@@ -88,10 +88,11 @@ const bad=structuredClone(data);bad.fundAllocations[0].amount=900000;
 assert.equal((await req('PUT','owner1',{revision,data:bad})).status,422);
 const dangling=structuredClone(data);dangling.healthCases=[];
 assert.equal((await req('PUT','owner1',{revision,data:dangling})).status,422);
-const next=structuredClone(data);next.wishlist[0].title='Updated goal';
-response=await req('PUT','owner1',{revision,data:next});assert.equal(response.status,200,await response.clone().text());
+const next=structuredClone(data);next.wishlist[0].title='Updated goal';next.periodCare['2026-12-20'].extra[0].text='Updated care action';
+response=await req('PUT','owner2',{revision,data:next});assert.equal(response.status,200,await response.clone().text());
 assert.equal(sql.prepare('SELECT count(*) as n FROM diary_versions').get().n,1);
 assert.equal((await(await req('GET')).json()).data.wishlist[0].title,'Updated goal');
+assert.equal((await(await req('GET','owner1')).json()).data.periodCare['2026-12-20'].extra[0].text,'Updated care action');
 assert.equal((await req('PUT','owner1',{revision,data})).status,409);
 const homepage=await call('/','GET',cookies.owner1);assert.equal(homepage.status,200);assert.match(await homepage.text(),/linked.js/);
 

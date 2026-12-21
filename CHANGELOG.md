@@ -1,3 +1,9 @@
+## V25
+- Editable daily care requests, preserving IDs and completion; history edit/delete and note clearing.
+- Edit meal logs, medication logs, discomfort and fund allocations; guarded deletion, source calendar actions.
+- Regression tests for identity preservation, account-shared edits and ledger invariants.
+- Remove D1 header badge for both accounts; keep database status in settings.
+
 ## V24
 - D1-first authenticated startup, removes manual diary sync/restore controls.
 - Conditional revision requests, no idle diary polling, backoff and conflict-aware merge.

@@ -88,7 +88,7 @@ body{isolation:isolate}
 @media(max-width:800px){#sidebar{z-index:1100;transition:transform .16s ease;width:min(270px,82vw)}.sidebar-shade:not([hidden]){display:block;position:fixed;inset:0;background:#233c3b55;z-index:1099;border:0;border-radius:0;touch-action:manipulation}#sidebar.open{visibility:visible}#sidebar:not(.open){visibility:hidden}.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.intensity-row{align-items:flex-start;flex-direction:column}.intensity-options{width:100%}.intensity-options button{flex:1;padding-inline:8px}.voyage-settings-top{gap:10px}#voyageOwnerActions{width:100%;margin:0}}
 @media(prefers-reduced-motion:reduce){#sidebar{transition:none}}
 
-.cloud-status-btn{background:#e6efe7;color:#32695c;border:1px solid #d1e2d2;border-radius:10px;font-size:12px;font-weight:650;padding:7px 9px;white-space:nowrap}
-.cloud-status-btn.cloud-alert{color:#8b6030;background:#fff1d6;border-color:#e9d6a7}
+
+
 .drawer-close{display:none}
-@media(max-width:800px){.drawer-close{display:block;align-self:flex-end;border:0;background:#e9eee8;color:#284d4c;border-radius:10px;min-width:44px;min-height:44px;margin-bottom:8px}.cloud-status-btn{font-size:11px;padding:5px 6px}.header-right{gap:4px!important}.header-right .account-name{display:none}}
+@media(max-width:800px){.drawer-close{display:block;align-self:flex-end;border:0;background:#e9eee8;color:#284d4c;border-radius:10px;min-width:44px;min-height:44px;margin-bottom:8px}.header-right{gap:4px!important}.header-right .account-name{display:none}}

@@ -4,3 +4,7 @@
 @media(max-width:550px){.cycle-care{padding:12px!important}.care-actions-grid,.care-bottom-grid{grid-template-columns:1fr}.care-heading h2{font-size:18px}.care-heading .actions button{padding:8px 10px;font-size:13px}.care-range{align-items:flex-start;flex-direction:column}.care-home-next{align-items:flex-start}.care-legend{gap:7px;font-size:11px}}
 .care-history-row{padding:10px 0;border-bottom:1px solid var(--line)}.care-history-row p{white-space:pre-wrap;font-size:14px}.care-history-row small{color:var(--muted)}
 .care-support{background:#f6e8ee;border-radius:9px;padding:8px 10px;margin:8px 0}.care-support p{margin:4px 0;font-size:14px}.care-support strong{font-size:13px}
+
+.care-custom{margin:5px 0;align-items:stretch}.care-custom .care-action{min-width:0;overflow-wrap:anywhere}.care-custom-actions{display:flex;gap:5px;align-items:center;flex:none}.care-custom-actions .mini{min-height:38px;margin:0;white-space:nowrap}.care-custom-actions .care-remove{color:#a34f5a;min-width:38px}.care-custom-actions .mini:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
+.care-panel-heading{flex-wrap:wrap}.care-panel-heading h3,.care-history-row .care-panel-heading>strong{margin-right:auto}

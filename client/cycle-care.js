@@ -98,7 +98,7 @@ function careAlert(){
  const warning=longer?'<div class="care-warning" role="alert">Kỳ đã ghi kéo dài hơn 7 ngày. Nên hỗ trợ em đặt lịch khám. <a href="https://www.nhs.uk/symptoms/irregular-periods/" target="_blank" rel="noopener noreferrer">NHS</a></div>':'';
  const tasks=dayData.rows.map(({id,icon,text:label})=>{return '<label class="care-action '+(dayData.state[id]===true?'completed':'')+'"><input type="checkbox" data-period-task="'+id+'" data-care-date="'+day+'" '+(dayData.state[id]===true?'checked':'')+(day>now?' disabled':'')+'><span class="care-action-icon">'+icon+'</span><span>'+esc(label)+'</span></label>'}).join('');
  const extra=(dayData.state.extra||[]).filter(x=>x&&typeof x.text==='string');
- const custom=extra.map(x=>'<div class="care-custom"><label class="care-action '+(x.done?'completed':'')+'"><input type="checkbox" data-care-custom="'+esc(x.id)+'" data-care-date="'+day+'" '+(x.done?'checked':'')+(day>now?' disabled':'')+'><span>'+esc(x.text)+'</span></label>'+btn('×','careRemove:'+day+':'+esc(x.id),'mini')+'</div>').join('');
+ const custom=careRequestRows(extra,day,now);
  const foods=careFavoriteFoods(),reported=(d.periodLogs||[]).filter(x=>x.date===day).slice().reverse()[0];
  const support=reported?.support||((day===now&&m)?m.note:'');
  return '<section class="cycle-care card"><div class="care-heading"><div>'+char(3)+'<div><h2>Chăm sóc chu kỳ</h2><p>'+esc(careStatusText(w,now))+'</p></div></div><div class="actions">'+planButtons+(m?btn('Đã đỡ','resolveDiscomfort','secondary'):btn('😣 Khó chịu','discomfort','discomfort-btn'))+'</div></div>'+
@@ -108,14 +108,33 @@ function careAlert(){
  '<div class="care-progress"><strong>'+dayData.done+'/'+dayData.total+' việc gợi ý</strong><div class="progress-track"><div style="width:'+Math.round(dayData.done/Math.max(1,dayData.total)*100)+'%"></div></div></div>'+
  '<div class="care-actions-grid">'+(tasks||'<p class="muted">Chưa có việc gợi ý. Chọn Tùy chỉnh để thêm.</p>')+'</div>'+
  '<div class="care-bottom-grid"><section class="care-panel"><div class="care-panel-heading"><h3>Việc em cần</h3>'+btn('+ Thêm','careRequest:'+day,'mini')+'</div>'+(support?'<div class="care-support"><strong>Em chia sẻ</strong><p>'+esc(support)+'</p></div>':'')+(custom||'<p class="muted">Chưa có việc riêng đã thêm.</p>')+(foods.length?'<div class="care-favorites"><small>Món đã lưu là thích</small><p>'+esc(foods.join(' · '))+'</p></div>':'')+btn('Xem món & món cần tránh','go:nutrition','mini')+'</section>'+
- '<section class="care-panel"><div class="care-panel-heading"><h3>Đã chăm sóc thế nào?</h3>'+(day<=now?btn('Ghi lại','careNote:'+day,'mini'):'')+'</div>'+(dayData.state.note?'<p>'+esc(dayData.state.note)+'</p>':'<p class="muted">Chưa ghi nhận việc đã làm.</p>')+(dayData.state.response?'<small>Phản hồi: '+esc(dayData.state.response)+'</small>':'')+(day<=now?btn('Ghi triệu chứng','careSymptoms:'+day,'mini'):'')+'</section></div>'+
+ '<section class="care-panel"><div class="care-panel-heading"><h3>Đã chăm sóc thế nào?</h3>'+(day<=now?btn(dayData.state.note||dayData.state.response?'Sửa':'Ghi lại','careNote:'+day,'mini')+((dayData.state.note||dayData.state.response)?btn('Xóa ghi chú','careNoteClear:'+day,'mini'):''):'')+'</div>'+(dayData.state.note?'<p>'+esc(dayData.state.note)+'</p>':'<p class="muted">Chưa ghi nhận việc đã làm.</p>')+(dayData.state.response?'<small>Phản hồi: '+esc(dayData.state.response)+'</small>':'')+(day<=now?btn('Ghi triệu chứng','careSymptoms:'+day,'mini'):'')+'</section></div>'+
  '<p class="care-medical-note">Đau dữ dội, khác thường hoặc ảnh hưởng sinh hoạt: hỗ trợ em đi khám. <a href="https://www.nhs.uk/symptoms/period-pain/" target="_blank" rel="noopener noreferrer">Hướng dẫn NHS</a></p></section>';
 }
 function changeCareTask(date,id,checked){if(!validDate(date)||date>today()||!validCareId(id))return;const phase=carePhase(careWindow(today()),date);const row=careRows(phase).find(x=>x.id===id);if(!row)return;const state=d.periodCare[date]||{};state.labels={...(state.labels||{}),[id]:(state[id]===true&&state.labels?.[id])||row.text};state[id]=!!checked;d.periodCare[date]=state;changed('Đã lưu việc chăm sóc')}
 function changeCareCustom(date,id,checked){if(!validDate(date)||date>today())return;const row=d.periodCare[date]?.extra?.find(x=>x.id===id);if(row){row.done=!!checked;changed('Đã lưu việc chăm sóc')}}
-function careRequest(date){if(!validDate(date))return;modal('Việc cần làm · '+fmt(date),field('text','Em cần / việc anh sẽ làm','text','',true),x=>{if(!x.text.trim())return false;const st=d.periodCare[date]||{};st.extra=[...(st.extra||[]),{id:uid(),text:x.text.trim(),done:false}];d.periodCare[date]=st;return 'Đã thêm việc chăm sóc'})}
+function careRequestRows(rows,date,now=today()){
+ return rows.map(x=>'<div class="care-custom"><label class="care-action '+(x.done?'completed':'')+'"><input type="checkbox" data-care-custom="'+esc(x.id)+'" data-care-date="'+esc(date)+'" '+(x.done?'checked':'')+(date>now?' disabled':'')+'><span>'+esc(x.text)+'</span></label><div class="care-custom-actions"><button type="button" class="mini" data-act="careRequest:'+esc(date)+':'+esc(x.id)+'" aria-label="Sửa việc em cần">Sửa</button><button type="button" class="mini care-remove" data-act="careRemove:'+esc(date)+':'+esc(x.id)+'" aria-label="Xóa việc em cần">×</button></div></div>').join('');
+}
+function careRequest(date,id){
+ if(!validDate(date))return;
+ const original=id?d.periodCare[date]?.extra?.find(x=>x.id===id):null;
+ if(id&&!original){toast('Không tìm thấy việc cần sửa.');return}
+ modal((id?'Sửa việc em cần':'Thêm việc em cần')+' · '+fmt(date),field('text','Em cần / việc anh sẽ làm','textarea',original?.text||'',true),x=>{
+  const text=String(x.text||'').trim();if(!text){toast('Nhập nội dung việc cần làm.');return false}
+  const st=d.periodCare[date]||{};
+  if(id){
+   const row=st.extra?.find(x=>x.id===id);
+   if(!row){toast('Việc này không còn tồn tại.');return false}
+   row.text=text;
+  }else st.extra=[...(st.extra||[]),{id:uid(),text,done:false}];
+  d.periodCare[date]=st;
+  return id?'Đã sửa việc chăm sóc':'Đã thêm việc chăm sóc';
+ });
+}
 function removeCareRequest(date,id){const st=d.periodCare[date];if(st&&Array.isArray(st.extra)&&confirm('Bỏ việc này?')){st.extra=st.extra.filter(x=>x.id!==id);changed()}}
 function careNote(date){if(!validDate(date)||date>today())return;const st=d.periodCare[date]||{};modal('Chăm sóc · '+fmt(date),field('note','Anh đã hỗ trợ những gì?','textarea',st.note||'')+field('response','Em thấy thế nào sau đó? (nếu em chia sẻ)','textarea',st.response||''),x=>{d.periodCare[date]={...st,...x};return 'Đã lưu nhật ký chăm sóc'})}
+function clearCareNote(date){const st=d.periodCare[date];if(!st||(!st.note&&!st.response)||!confirm('Xóa ghi chú và phản hồi ngày này? Các việc chăm sóc vẫn được giữ.'))return;delete st.note;delete st.response;changed('Đã xóa ghi chú chăm sóc')}
 function confirmPeriod(id){const p=d.periods.find(x=>x.id===id);if(!p||p.end||p.start>today())return;if(p.confirmedThrough===today()){toast('Đã xác nhận hôm nay');return}if(confirm('Chỉ xác nhận nếu Khuê Nhã cho biết hôm nay vẫn còn kỳ kinh.')){p.confirmedThrough=today();changed('Đã xác nhận tình trạng hôm nay')}}
 function endPeriod(id){const p=d.periods.find(x=>x.id===id);if(!p||p.end)return;modal('Xác nhận hết kỳ',field('end','Ngày cuối cùng còn ra máu','date',today(),true)+'<p class="note">Chỉ lưu khi em xác nhận.</p>',x=>{if(!validDate(x.end)||x.end<p.start||x.end>today()||(p.confirmedThrough&&x.end<p.confirmedThrough)){toast('Ngày kết thúc phải phù hợp với ngày đã xác nhận');return false}p.end=x.end;return 'Đã chuyển sang chăm sóc sau kỳ'})}
 function compactCareAlert(){
@@ -126,5 +145,5 @@ function compactCareAlert(){
 function careHistory(){
  const rows=Object.entries(d.periodCare||{}).filter(([day,x])=>validDate(day)&&day<=today()&&x&&(Object.keys(x).some(k=>validCareId(k)&&x[k]===true)||x.extra?.length||x.note||x.response)).sort(([a],[b])=>b.localeCompare(a));
  if(!rows.length)return '';
- return '<details class="card section-gap cycle-history-details"><summary>Nhật ký việc đã chăm sóc ('+rows.length+' ngày)</summary>'+rows.map(([date,state])=>'<article class="care-history-row"><div class="care-panel-heading"><strong>'+fmt(date)+'</strong>'+btn('Sửa ghi chú','careNote:'+date,'mini')+'</div><div class="well-tags">'+Object.keys(state).filter(id=>validCareId(id)&&state[id]===true).map(id=>'<span>✓ '+esc(state.labels?.[id]||careActions[id]?.[1]||'Việc chăm sóc')+'</span>').join('')+(state.extra||[]).filter(x=>x.done).map(x=>'<span>✓ '+esc(x.text)+'</span>').join('')+'</div>'+(state.note?'<p>'+esc(state.note)+'</p>':'')+(state.response?'<small>Phản hồi: '+esc(state.response)+'</small>':'')+'</article>').join('')+'</details>';
+ return '<details class="card section-gap cycle-history-details"><summary>Nhật ký việc đã chăm sóc ('+rows.length+' ngày)</summary>'+rows.map(([date,state])=>'<article class="care-history-row"><div class="care-panel-heading"><strong>'+fmt(date)+'</strong>'+btn('Sửa ghi chú','careNote:'+date,'mini')+((state.note||state.response)?btn('Xóa ghi chú','careNoteClear:'+date,'mini'):'')+'</div><div class="well-tags">'+Object.keys(state).filter(id=>validCareId(id)&&state[id]===true).map(id=>'<span>✓ '+esc(state.labels?.[id]||careActions[id]?.[1]||'Việc chăm sóc')+'</span>').join('')+'</div>'+careRequestRows(state.extra||[],date)+(state.note?'<p>'+esc(state.note)+'</p>':'')+(state.response?'<small>Phản hồi: '+esc(state.response)+'</small>':'')+'</article>').join('')+'</details>';
 }

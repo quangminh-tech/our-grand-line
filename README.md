@@ -1,3 +1,14 @@
+# Our Grand Line V25 — Quản lý chỉnh sửa và xóa bản ghi
+
+- Sức khỏe → Chu kỳ → Việc em cần: sửa nội dung ngay trên từng dòng, giữ ID, ngày và trạng thái hoàn thành. Thêm/xóa như cũ.
+- Thêm sửa/xóa trong lịch sử chăm sóc, nhật ký cảm nhận, nhật ký ăn uống, nhật ký dùng thuốc, phân bổ quỹ; thêm thao tác quản lý giao dịch liên quan và lịch lặp ở view lịch.
+- Xóa có xác nhận; giữ nguyên ID và liên kết khi sửa. Bản ghi đang được tham chiếu hoặc xóa gây âm quỹ sẽ bị chặn. Thiệp đã đến giờ gửi giữ nội dung lịch sử, có thể xóa; thiệp đang hẹn có thể sửa. Lịch phát sinh tự động sửa ở nguồn.
+- Bỏ nút D1 trên header của cả hai tài khoản; trạng thái lưu vẫn có trong Cài đặt.
+- Giữ nguyên D1-first V24 và migrations; chép đè source, deploy bình thường; không cần reset DB hoặc mật khẩu.
+- Kiểm thử bằng npm test: Worker/SQLite và 22 client/config tests, chưa thử trên production/iPhone thực tế.
+
+---
+
 # Our Grand Line V24 — D1-first, không polling nhật ký
 
 - Giữ nguyên Worker và D1, không có migration mới so với V23.
