@@ -21,7 +21,7 @@ export default {async scheduled(controller,env,ctx){ctx.waitUntil(pushDueLetters
    return new Response('Access required',{status:401,headers:{'Cache-Control':'no-store'}});
   }
   if(path==='/api/auth/password')return await ownerPasswordApi(request,env,cfg,identity);
-  if(path==='/api/auth/me')return json({email:identity.email,name:canManageLetters(identity)?'Quang Minh':identity.name,canManageLetters:canManageLetters(identity)});
+  if(path==='/api/auth/me')return json({email:identity.email,name:canManageLetters(identity)?'Quang Minh':identity.name,canManageLetters:canManageLetters(identity),...(canManageLetters(identity)?{managedAccounts:cfg.users.map(u=>({email:u.email,name:canManageLetters(u)?'Quang Minh':u.name,owner:canManageLetters(u)}))}:{})});
   if(path==='/api/greetings/manage'||path==='/api/greetings/entry')return await greetingApi(request,env,cfg,identity,path);
   if(path==='/api/letters/push')return await pushApi(request,env,cfg,identity);
   if(path==='/api/letters/manage'||path==='/api/letters/inbox')return await lettersApi(request,env,cfg,identity,path);

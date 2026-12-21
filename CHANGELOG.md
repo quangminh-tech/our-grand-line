@@ -1,3 +1,10 @@
+## V19
+- Administrator-only two-account management, self-rotation and recipient reset with administrator password verification.
+- Target-bound tickets and atomic actor/session/target verification; only the changed account's old sessions are invalidated.
+- No new migrations; reuses V18 credential storage and retains prior owner password.
+- Push subscriptions reflect current credentials; recipient may explicitly re-enable their device after reset.
+- Extended API, SQLite and client tests.
+
 ## V18
 - Owner-only self-service rotation of generated high-entropy passwords, current password confirmation, session-bound expiring tickets and atomic credential replacement.
 - Additive 0005 migration; invalidates only the owner's old sessions and password, without changing recipient credentials or diary/cards.

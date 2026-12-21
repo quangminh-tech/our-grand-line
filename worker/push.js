@@ -13,12 +13,16 @@ async function pushApi(request,env,cfg,identity){
  if(!safePost(request))return json({error:'Yêu cầu không hợp lệ.'},403);
  const input=await readLetterInput(request);
  if(!input||!validPushEndpoint(input.endpoint))return json({error:'Thiết bị không được hỗ trợ.'},400);
+ if(input.action==='status'){
+  const row=await env.DB.prepare('SELECT endpoint FROM letter_push_subscriptions WHERE endpoint=? AND recipient=? AND credential_id=?').bind(input.endpoint,identity.email,credential).first();
+  return json({enabled:!!row});
+ }
  if(input.action==='disable'){
   await env.DB.prepare('DELETE FROM letter_push_subscriptions WHERE endpoint=? AND recipient=?').bind(input.endpoint,identity.email).run();
   return json({ok:true});
  }
  if(input.action!=='enable'||!c)return json({error:'Thông báo đẩy chưa được cấu hình.'},400);
- await env.DB.prepare('DELETE FROM letter_push_subscriptions WHERE recipient=? AND credential_id<>?').bind(identity.email,credential).run();
+ await env.DB.prepare('DELETE FROM letter_push_subscriptions WHERE recipient=? AND credential_id<>? AND endpoint<>?').bind(identity.email,credential,input.endpoint).run();
  const result=await env.DB.prepare('INSERT INTO letter_push_subscriptions(endpoint,recipient,credential_id) SELECT ?,?,? WHERE (SELECT COUNT(*) FROM letter_push_subscriptions WHERE recipient=?)<5 OR EXISTS(SELECT 1 FROM letter_push_subscriptions WHERE endpoint=? AND recipient=?) ON CONFLICT(endpoint) DO UPDATE SET credential_id=excluded.credential_id WHERE recipient=excluded.recipient').bind(input.endpoint,identity.email,credential,identity.email,input.endpoint,identity.email).run();
  return result.meta.changes?json({ok:true}):json({error:'Đã đạt giới hạn 5 thiết bị. Tắt thông báo trên một thiết bị trước.'},409);
 }
@@ -30,7 +34,8 @@ async function pushAuthorization(c,endpoint,now){
  return 'vapid t='+jwt+'.'+pushB64(sig)+', k='+c.publicKey;
 }
 async function pushDueLetters(env,now=Date.now()){
- const c=pushConfig(env),cfg=users(env),recipient=cfg?.users.find(u=>u.email!==LETTER_OWNER);
+ const c=pushConfig(env),cfg=users(env);
+ const recipient=cfg?await effectiveUser(env,cfg,cfg.users.find(u=>u.email!==LETTER_OWNER)):null;
  if(!c||!recipient||!cfg.users.some(u=>u.email===LETTER_OWNER))return;
  const {results:subs}=await env.DB.prepare('SELECT * FROM letter_push_subscriptions WHERE recipient=? AND credential_id=? LIMIT 5').bind(recipient.email,await digest(recipient.hash)).all();
  if(!subs.length||!(await getGreetingSettings(env)).config.eventPush)return;

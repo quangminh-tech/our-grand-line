@@ -241,3 +241,56 @@ assert.equal((await call('/api/auth/login','POST','',{email:configs[1].email,pas
 assert.deepEqual(await(await call('/api/diary','GET',recipientBefore)).json(),before);
 assert.equal(sql.prepare('SELECT count(*) n FROM surprise_letters').get().n,letterCount);
 console.log('PASS: owner password generation, current password, signed ticket, CAS rotation, session invalidation and unchanged recipient credentials/data');
+
+// V19: administrator may reset either preconfigured account, with target-bound
+// tickets and password reauthentication. Recipient cannot initiate a reset.
+sql.prepare('DELETE FROM auth_attempts').run();
+const adminLogin=await call('/api/auth/login','POST','',{email:configs[0].email,password:draft2.password});
+assert.equal(adminLogin.status,200);const adminSession=adminLogin.headers.get('Set-Cookie').split(';')[0];
+const recipientEmail=configs[1].email,meAdmin=await(await call('/api/auth/me','GET',adminSession)).json();
+assert.equal(meAdmin.managedAccounts.length,2);
+assert.equal(meAdmin.managedAccounts.find(a=>!a.owner).email,recipientEmail);
+assert.deepEqual(Object.keys(meAdmin.managedAccounts[0]).sort(),['email','name','owner']);
+assert.equal((await(await call('/api/auth/me','GET',recipientBefore)).json()).managedAccounts,undefined);
+assert.equal((await call(ppath,'POST',adminSession,{action:'prepare',targetEmail:'stranger@example.test'})).status,400);
+assert.equal((await call(ppath,'POST',recipientBefore,{action:'prepare',targetEmail:recipientEmail})).status,403);
+assert.equal((await call(ppath,'POST',recipientBefore,{action:'prepare',targetEmail:configs[0].email})).status,403);
+const targetDraft=await(await call(ppath,'POST',adminSession,{action:'prepare',targetEmail:recipientEmail})).json();
+assert.equal(targetDraft.targetEmail,recipientEmail);
+const recipientChange={action:'change',...targetDraft,currentPassword:draft2.password};
+assert.equal((await call(ppath,'POST',adminSession,{...recipientChange,targetEmail:configs[0].email})).status,400);
+assert.equal((await call(ppath,'POST',adminSession,{...recipientChange,currentPassword:passwords[1]})).status,400);
+assert.equal((await call(ppath,'POST',recipientBefore,recipientChange)).status,403);
+assert.equal((await call(ppath,'POST',adminSession,recipientChange,{Origin:'https://evil.test'})).status,403);
+assert.equal((await call(pushPath,'POST',recipientBefore,{action:'enable',endpoint})).status,200);
+const results=await Promise.all([call(ppath,'POST',adminSession,recipientChange),call(ppath,'POST',adminSession,recipientChange)]);
+const success=results.find(x=>x.status===200);assert.ok(success);assert.equal(results.filter(x=>x.status===200).length,1);
+assert.equal(success.headers.get('Set-Cookie'),null);
+assert.deepEqual(await success.json(),{ok:true,targetEmail:recipientEmail,self:false});
+assert.equal((await call('/api/auth/me','GET',recipientBefore)).status,401);
+assert.equal((await call('/api/auth/me','GET',adminSession)).status,200);
+assert.equal((await call('/api/auth/login','POST','',{email:recipientEmail,password:passwords[1]})).status,401);
+const newRecipient=await call('/api/auth/login','POST','',{email:recipientEmail,password:targetDraft.password});
+assert.equal(newRecipient.status,200);const recipientNew=newRecipient.headers.get('Set-Cookie').split(';')[0];
+assert.deepEqual(await(await call('/api/diary','GET',recipientNew)).json(),before);
+assert.equal(sql.prepare('SELECT count(*) n FROM surprise_letters').get().n,letterCount);
+assert.equal((await(await call(pushPath,'POST',recipientNew,{action:'status',endpoint})).json()).enabled,false);
+assert.equal((await call(pushPath,'POST',recipientNew,{action:'enable',endpoint})).status,200);
+assert.equal((await(await call(pushPath,'POST',recipientNew,{action:'status',endpoint})).json()).enabled,true);
+// Scheduled push must resolve the new verifier, not the original secret hash.
+updated.eventPush=true;
+assert.equal((await call(gm,'POST',adminSession,{action:'save',config:updated,revision:3})).status,200);
+sql.prepare('UPDATE letter_push_subscriptions SET last_attempt=0').run();
+let rotatedSends=0;
+try{
+ globalThis.fetch=async()=>{rotatedSends++;return new Response(null,{status:201})};
+ let job;await worker.scheduled({},runtime,{waitUntil(p){job=p}});await job;
+ assert.equal(rotatedSends,1);
+}finally{globalThis.fetch=realFetch}
+const targetDraft2=await(await call(ppath,'POST',adminSession,{action:'prepare',targetEmail:recipientEmail})).json();
+assert.equal((await call(ppath,'POST',adminSession,{action:'change',...targetDraft2,currentPassword:draft2.password})).status,200);
+assert.equal((await call('/api/auth/me','GET',recipientNew)).status,401);
+assert.equal((await call('/api/auth/me','GET',adminSession)).status,200);
+assert.equal((await call('/api/auth/login','POST','',{email:recipientEmail,password:targetDraft2.password})).status,200);
+assert.equal(sql.prepare('SELECT COUNT(*) n FROM auth_owner_password').get().n,2);
+console.log('PASS: admin-only reset, target-bound tickets, independent sessions and account passwords, retained diary/cards, push after recipient rotation');

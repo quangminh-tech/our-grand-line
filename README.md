@@ -1,3 +1,31 @@
+# Our Grand Line V19 — Quản trị hai tài khoản
+
+## Nâng cấp tại repository đang dùng
+
+1. Giữ nguyên D1, Worker, domain và secrets. Sao lưu D1 trước khi nâng cấp.
+2. Giải nén và chép đè nội dung V19 vào repo, không xóa file cấu hình local:
+   ```bash
+   rsync -av --exclude='.git' "$HOME/Downloads/Our-Grand-Line-V19/" ./
+   npm test
+   ```
+3. Commit và Push origin. GitHub Actions > Deploy Cloudflare > Run workflow > main.
+4. Nếu V18 đã deploy và migration 0005 đã áp dụng, **không cần tick apply_migrations**. Nếu từ V17 hoặc cũ hơn, tick để áp dụng các migration còn thiếu sau khi xem SQL và sao lưu. V19 không thêm/sửa migration nào.
+5. Đợi xanh, tải lại trang. Không chạy lại auth:setup hoặc push:setup. Không tạo DB/Worker mới.
+
+## Cài đặt > Quản trị tài khoản
+
+- Quang Minh đăng nhập và chọn tài khoản của mình hoặc Khuê Nhã. Chỉ tài khoản quản trị được truy cập API quản trị; tài khoản thành viên không được tự đổi mật khẩu theo cấu hình yêu cầu.
+- Chọn Đổi mật khẩu hoặc Đặt lại mật khẩu, xác nhận bằng **mật khẩu hiện tại của Quang Minh**, không cần mật khẩu cũ của Nhã.
+- Bấm Tạo mật khẩu mới, lưu mật khẩu ngẫu nhiên 32 ký tự trong password manager, đánh dấu đã lưu, rồi xác nhận. Vé tạo mật khẩu hết hạn sau 10 phút. Không hỗ trợ đặt mật khẩu tùy ý hoặc xem lại mật khẩu cũ.
+- Đổi mật khẩu của mình: Quang Minh cần đăng nhập lại. Đặt lại mật khẩu thành viên: chỉ phiên của thành viên hết hiệu lực; Quang Minh vẫn đăng nhập. Thông báo cho Nhã và chuyển mật khẩu mới riêng, qua kênh an toàn, khi cô ấy đồng ý.
+- Sau khi Nhã đăng nhập lại, nếu sử dụng Web Push, vào Cài đặt > Thông báo lời chúc trên điện thoại > Bật lại trên từng thiết bị muốn nhận. App xác minh đăng ký trên server với credential mới. Không đổi VAPID.
+- Tất cả dữ liệu nhật ký, thiệp, cấu hình lời chúc và lịch gửi vẫn giữ nguyên. Hai tài khoản đã được tạo trong AUTH_USERS nay có thể có verifier mới lưu trong bảng 0005 của V18. Giữ nguyên AUTH_USERS, không chạy auth:setup và không rollback xuống V18 hoặc thấp hơn sau khi đổi mật khẩu thành viên (bản cũ không đọc verifier mới của thành viên).
+- Test tự động với SQLite, API, client mock, push giả lập. Chưa kiểm thử live Cloudflare, trình duyệt hoặc iPhone thật.
+
+---
+
+## Tài liệu V18 và trước đó (chỉ tham khảo)
+
 # Our Grand Line V18 — Đổi mật khẩu riêng cho Quang Minh
 
 ## Nâng cấp từ V17 (không tạo lại tài khoản)

@@ -102,3 +102,12 @@ dialog.letter-dialog.letter-reader{overflow:hidden;max-height:calc(100dvh - 24px
 #ownerPasswordForm .greeting-option{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #ownerPasswordForm .greeting-option input{width:22px;height:22px;flex:none;accent-color:#427d70}
 #ownerPasswordForm button:disabled{opacity:.55;cursor:not-allowed}
+
+.account-manager{padding:20px;display:grid;gap:12px}
+.account-manage-card{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid #e4dfd3;border-radius:16px;background:#fffdf8;flex-wrap:wrap}
+.account-manage-avatar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#dce9e2;color:#345951;font-weight:800;flex:none}
+.account-manage-info,.account-target{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere;flex:1}
+.account-manage-info span,.account-target span{font-size:13px;color:#687a71}
+.account-manage-info small{font-size:12px;color:#427d70}
+.account-target{border:1px solid #e4dfd3;background:#eef4ee;padding:12px;border-radius:12px}
+@media(max-width:520px){.account-manager{padding:12px}.account-manage-card button{width:100%}}

@@ -163,7 +163,7 @@ function greetingPushSettings(){
  return '<div class="setting-row"><div><strong>Thông báo lời chúc trên điện thoại</strong><small>'+ (greetingPushEnabled?'Đang bật trên thiết bị này.':'Nhận thông báo khi có thiệp mới, kể cả khi đóng app. iPhone: thêm app vào màn hình chính trước.')+'</small></div>'+letterButton(greetingPushEnabled?'Tắt':'Bật','push-toggle','letter-secondary')+'</div>';
 }
 async function refreshGreetingPush(){
- try{const reg=await navigator.serviceWorker?.getRegistration();greetingPushEnabled=!!(await reg?.pushManager?.getSubscription())&&Notification.permission==='granted'}catch{greetingPushEnabled=false}
+ try{const reg=await navigator.serviceWorker?.getRegistration(),sub=await reg?.pushManager?.getSubscription();greetingPushEnabled=!!(sub&&Notification.permission==='granted'&&(await letterReq('push',{action:'status',endpoint:sub.endpoint})).enabled)}catch{greetingPushEnabled=false}
  if(typeof page!=='undefined'&&page==='settings')render();
 }
 async function disableGreetingPush(){
