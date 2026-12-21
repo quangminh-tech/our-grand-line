@@ -1,3 +1,33 @@
+# Our Grand Line V20 — Tự nhập mật khẩu
+
+## Nâng cấp
+
+1. Sao lưu D1, giữ nguyên Worker, tên miền, secrets và repository.
+2. Giải nén, chép đè source V20 vào repository (không dùng --delete):
+   ```bash
+   rsync -av --exclude='.git' "$HOME/Downloads/Our-Grand-Line-V20/" ./
+   npm test
+   ```
+3. Commit & Push origin. GitHub Actions > Deploy Cloudflare > Run workflow > main.
+4. Nếu đã deploy V18/V19 và migration 0005 đã áp dụng, không cần tick apply_migrations. Nếu từ bản trước V18, cần áp dụng migration còn thiếu. V20 không thêm hoặc sửa migration.
+5. Tải lại trang bằng Cmd+Shift+R. Không chạy auth:setup hay push:setup.
+
+## Quản trị tài khoản
+
+Quang Minh > Cài đặt > Quản trị tài khoản > chọn Quang Minh hoặc Khuê Nhã > nhập mật khẩu xác nhận của Quang Minh > tự nhập mật khẩu mới và nhập lại > đánh dấu đã lưu > xác nhận. Có thể bấm Tạo ngẫu nhiên để tạo 32 ký tự, nhưng ô mật khẩu vẫn chỉnh sửa được. Giao diện yêu cầu 12–256 ký tự, nên dùng từ 15 ký tự và không dùng thông tin dễ đoán. Không dùng tài khoản/mật khẩu mẫu trong chat. Không lưu password plaintext vào D1, repo hay localStorage.
+
+Chỉ Quang Minh có quyền quản trị. Mật khẩu của cả hai vẫn dùng như cũ cho đến khi chủ tài khoản chủ động đổi. Chỉ phiên của tài khoản được đổi bị vô hiệu. Khi đặt lại mật khẩu thành viên, thông báo cho Nhã, chuyển mật khẩu riêng qua kênh an toàn, và Nhã có thể bật lại thông báo trên điện thoại sau khi đăng nhập.
+
+## Thiết kế kỹ thuật và lưu ý
+
+- Để không phụ thuộc thời gian CPU băm nặng của Workers Free, phiên bản V20 dùng Web Crypto PBKDF2-SHA256 600.000 vòng trên trình duyệt, salt ngẫu nhiên riêng mỗi lần đặt mật khẩu. Worker dùng HMAC với secret hiện tại trên giá trị đã dẫn xuất, lưu verifier có tiền tố phiên bản vào bảng auth_owner_password có sẵn. Giá trị dẫn xuất là bí mật tương đương mật khẩu, chỉ gửi qua HTTPS, không log hoặc lưu phía trình duyệt. Quy tắc độ dài/xác nhận áp dụng tại giao diện; API nhận giá trị dẫn xuất của quản trị viên đã xác thực, không đọc mật khẩu tự chọn để áp đặt độ dài.
+- Endpoint tham số đăng nhập chỉ trả về scheme và salt (không trả verifier). Với tài khoản chưa chuyển định dạng, tiếp tục xác thực như V19; tài khoản không tồn tại nhận salt giả. Endpoint có thể phân biệt định dạng legacy và mới, không dùng như cơ chế giấu sự tồn tại tài khoản. Giữ nguyên giới hạn thử mật khẩu, reauth admin, ticket có thời hạn và CAS.
+- Không rollback về V19 hoặc cũ hơn sau khi đổi mật khẩu bằng V20: phiên bản cũ không đọc verifier mới và có thể không đăng nhập được. Không đổi AUTH_USERS. Không xóa bảng lưu credential. Nếu cần sửa lỗi, fix-forward với V20+.
+- Kiểm thử Node/SQLite và DOM mô phỏng bao gồm tương thích hai cách lưu password, tự nhập, phân quyền, session, dữ liệu và thiệp. Chưa deploy hoặc xác nhận trực tiếp trên Cloudflare hoặc iPhone.
+- Tài liệu các phiên bản cũ ở dưới chỉ để tham khảo; giới hạn chỉ tạo mật khẩu ngẫu nhiên của V19 không còn áp dụng trên giao diện V20.
+
+---
+
 # Our Grand Line V19 — Quản trị hai tài khoản
 
 ## Nâng cấp tại repository đang dùng

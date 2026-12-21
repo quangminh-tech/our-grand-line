@@ -1,4 +1,4 @@
-const publicAssets=new Set(['/login.html','/login.css','/login.js','/merry.webp','/merry-icon.webp','/app-icon-192.png','/app-icon-512.png','/app-icon-180.png','/manifest.webmanifest','/notice-sw.js']);
+const publicAssets=new Set(['/login.html','/login.css','/login.js','/password-crypto.js','/merry.webp','/merry-icon.webp','/app-icon-192.png','/app-icon-512.png','/app-icon-180.png','/manifest.webmanifest','/notice-sw.js']);
 function assetResponse(request,path){
  const asset=ASSETS[path];if(!asset)return new Response('Not found',{status:404});
  if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405});
@@ -11,6 +11,7 @@ function assetResponse(request,path){
 export default {async scheduled(controller,env,ctx){ctx.waitUntil(pushDueLetters(env));},async fetch(request,env){
  const url=new URL(request.url),path=url.pathname,cfg=users(env);
  try{
+  if(path==='/api/auth/parameters')return await passwordParameters(request,env,cfg);
   if(path==='/api/auth/login')return await login(request,env,cfg);
   if(path==='/api/auth/logout')return await logout(request,env);
   if(publicAssets.has(path))return assetResponse(request,path);

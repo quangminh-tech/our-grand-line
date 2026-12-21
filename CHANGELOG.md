@@ -1,3 +1,9 @@
+## V20
+- Editable password and confirmation fields for both managed accounts, optional random generation.
+- Browser PBKDF2 + server pepper; versioned verifier in existing credential table, legacy sign-in remains compatible.
+- Retains admin-only reauthentication and target-specific session invalidation; no new migration.
+- Tests cover custom password reset/login for both accounts and regression of V19.
+
 ## V19
 - Administrator-only two-account management, self-rotation and recipient reset with administrator password verification.
 - Target-bound tickets and atomic actor/session/target verification; only the changed account's old sessions are invalidated.

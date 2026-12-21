@@ -1,6 +1,6 @@
 // Only two preprovisioned accounts. Secrets contain salted hashes of generated
-// 192-bit passwords (never passwords themselves); random credentials avoid
-// expensive password KDF work on the Workers Free CPU budget.
+// 192-bit bootstrap passwords. V20 custom credentials use browser PBKDF2
+// and a server-side HMAC pepper; no plaintext passwords stored.
 const enc=new TextEncoder();
 const hex=bytes=>Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
 const digest=async value=>hex(await crypto.subtle.digest('SHA-256',enc.encode(value)));
@@ -22,14 +22,18 @@ async function effectiveUser(env,cfg,u){
  const base=await digest(u.hash);
  const row=await env.DB.prepare('SELECT bootstrap_id,salt,hash FROM auth_owner_password WHERE email=?').bind(u.email).first();
  if(!row||row.bootstrap_id!==base)return {...u,bootstrapId:base};
- if(!/^[a-f0-9]{32}$/.test(row.salt)||! /^[a-f0-9]{64}$/.test(row.hash))throw Error('Invalid account credential');
- return {...u,salt:row.salt,hash:row.hash,bootstrapId:base,rotated:true};
+ if(!/^[a-f0-9]{32}$/.test(row.salt)||! /^(?:pbkdf2-v1\$)?[a-f0-9]{64}$/.test(row.hash))throw Error('Invalid account credential');
+ return {...u,salt:row.salt,hash:row.hash,bootstrapId:base,rotated:true,custom:row.hash.startsWith('pbkdf2-v1$')};
 }
 async function ownerHmac(cfg,value){
  const key=await crypto.subtle.importKey('raw',enc.encode(cfg.rateKey),{name:'HMAC',hash:'SHA-256'},false,['sign']);
  return hex(await crypto.subtle.sign('HMAC',key,enc.encode(value)));
 }
 async function passwordVerifier(cfg,u,password){
+ if(u?.custom){
+  if(typeof password!=='string'||! /^[a-f0-9]{64}$/.test(password))return '';
+  return 'pbkdf2-v1$'+await ownerHmac(cfg,'account-pbkdf2-v1:'+u.salt+':'+password);
+ }
  return u?.rotated?ownerHmac(cfg,'owner-password-v1:'+u.salt+':'+password):digest((u?.salt||'00000000000000000000000000000000')+':'+password);
 }
 function authCookie(request){
@@ -48,6 +52,17 @@ function authReply(data,status=200,cookie){
  const r=json(data,status);if(cookie)r.headers.set('Set-Cookie',cookie);return r;
 }
 function safePost(req){return req.method==='POST'&&req.headers.get('Origin')===new URL(req.url).origin&&req.headers.get('Content-Type')?.split(';')[0].trim()==='application/json'}
+// Only public password-derivation parameters; never a hash, secret or session.
+async function passwordParameters(request,env,cfg){
+ if(!safePost(request))return json({error:'Yêu cầu không hợp lệ.'},403);
+ if(!cfg||!env.DB)return json({error:'Chưa cấu hình tài khoản.'},503);
+ const input=await readLetterInput(request);
+ if(typeof input?.email!=='string'||input.email.length>254)return json({error:'Email không hợp lệ.'},400);
+ const email=input.email.trim().toLowerCase();
+ const u=await effectiveUser(env,cfg,cfg.users.find(x=>x.email===email));
+ // Unknown accounts receive deterministic dummy parameters rather than an error.
+ return json(u?(u.custom?{scheme:'pbkdf2-v1',salt:u.salt}:{scheme:'legacy'}):{scheme:'pbkdf2-v1',salt:(await ownerHmac(cfg,'dummy-salt-v1:'+email)).slice(0,32)});
+}
 async function login(request,env,cfg){
  if(!safePost(request))return authReply({error:'Yêu cầu không hợp lệ.'},403);
  if(!cfg||!env.DB)return authReply({error:'Chưa cấu hình tài khoản. Liên hệ người quản lý.'},503);
@@ -81,9 +96,8 @@ async function logout(request,env){
 }
 
 
-// Generate the replacement on the server before committing, so the administrator can
-// save it even if the eventual change response is lost. No arbitrary weak input.
-// The ticket is bound to the current credential and session, and expires.
+// V19 generated-password flow remains compatible. V20 custom flow issues
+// a per-target salt and ticket, then accepts a browser-derived credential.
 async function ownerPasswordApi(request,env,cfg,identity){
  if(!canManageLetters(identity))return json({error:'Chỉ Quang Minh có quyền đổi mật khẩu.'},403);
  if(!safePost(request))return json({error:'Yêu cầu không hợp lệ.'},403);
@@ -101,14 +115,22 @@ async function ownerPasswordApi(request,env,cfg,identity){
   const expires=now+10*60000;
   return json({targetEmail:target.email,password,expires,ticket:await ticketFor(password,expires)});
  }
- if(input.action!=='change'||typeof input.currentPassword!=='string'||input.currentPassword.length>256||! /^[A-Za-z0-9_-]{32}$/.test(input.password||'')||! /^[a-f0-9]{64}$/.test(input.ticket||'')||!Number.isSafeInteger(input.expires)||input.expires<now||input.expires>now+10*60000)return json({error:'Yêu cầu hết hạn hoặc không hợp lệ. Tạo mật khẩu mới lại.'},400);
- if(!eq(await ticketFor(input.password,input.expires),input.ticket))return json({error:'Mật khẩu tạo mới không hợp lệ.'},400);
+ const customTicket=(salt,expires)=>ownerHmac(cfg,JSON.stringify(['account-custom-v1',identity.email,identity.hash,session,target.email,target.hash,expires,salt]));
+ if(input.action==='prepare-custom'){
+  const salt=hex(crypto.getRandomValues(new Uint8Array(16))),expires=now+10*60000;
+  return json({targetEmail:target.email,salt,expires,ticket:await customTicket(salt,expires)});
+ }
+ const custom=input.action==='change-custom';
+ if((!custom&&input.action!=='change')||typeof input.currentPassword!=='string'||input.currentPassword.length>256||typeof input.password!=='string'||typeof input.ticket!=='string'||! /^[a-f0-9]{64}$/.test(input.ticket)||!Number.isSafeInteger(input.expires)||input.expires<now||input.expires>now+10*60000)return json({error:'Yêu cầu hết hạn hoặc không hợp lệ. Thử lại.'},400);
+ if(custom){
+  if(typeof input.salt!=='string'||! /^[a-f0-9]{32}$/.test(input.salt)||! /^[a-f0-9]{64}$/.test(input.password)||!eq(await customTicket(input.salt,input.expires),input.ticket))return json({error:'Yêu cầu mật khẩu mới không hợp lệ.'},400);
+ }else if(! /^[A-Za-z0-9_-]{32}$/.test(input.password)||!eq(await ticketFor(input.password,input.expires),input.ticket))return json({error:'Mật khẩu tạo mới không hợp lệ.'},400);
  const windowMs=15*60000,windowId=Math.floor(now/windowMs);
  const bucket=await digest(cfg.rateKey+':owner-change:'+identity.email+':'+windowId);
  const limit=await env.DB.prepare('INSERT INTO auth_attempts(bucket,expires_at,attempts) VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET attempts=attempts+1 RETURNING attempts').bind(bucket,(windowId+1)*windowMs).first();
  if(limit.attempts>5)return json({error:'Thử quá nhiều lần. Vui lòng đợi tối đa 15 phút.'},429);
  if(!eq(await passwordVerifier(cfg,identity,input.currentPassword),identity.hash))return json({error:'Mật khẩu hiện tại không đúng.'},400);
- const salt=hex(crypto.getRandomValues(new Uint8Array(16))),hash=await passwordVerifier(cfg,{rotated:true,salt},input.password);
+ const salt=custom?input.salt:hex(crypto.getRandomValues(new Uint8Array(16))),hash=await passwordVerifier(cfg,{rotated:true,custom,salt},input.password);
  // Atomically require the actor's credential and session to remain current,
  // and the target's credential to match the prepared ticket. Same table and
  // verifier format as V18, so existing owner rotations keep working.
