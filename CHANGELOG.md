@@ -1,3 +1,8 @@
+## V18
+- Owner-only self-service rotation of generated high-entropy passwords, current password confirmation, session-bound expiring tickets and atomic credential replacement.
+- Additive 0005 migration; invalidates only the owner's old sessions and password, without changing recipient credentials or diary/cards.
+- Retains V17 independent greetings and event popups; no account-wide reset or recovery UI.
+
 ## V17
 - Independent entry greeting popup, default once per login session, configurable daily/per-period frequency.
 - 25 Vietnamese time-aware editable templates and owner-only settings with stale revision guard.

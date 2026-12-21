@@ -15,6 +15,23 @@ function users(env){
   return cfg;
  }catch{return null}
 }
+// The D1 override is tied to the original AUTH_USERS secret. A deliberate
+// bootstrap reset invalidates the override; ordinary redeploys do not.
+async function effectiveUser(env,cfg,u){
+ if(!u||!canManageLetters(u))return u;
+ const base=await digest(u.hash);
+ const row=await env.DB.prepare('SELECT bootstrap_id,salt,hash FROM auth_owner_password WHERE email=?').bind(u.email).first();
+ if(!row||row.bootstrap_id!==base)return {...u,bootstrapId:base};
+ if(!/^[a-f0-9]{32}$/.test(row.salt)||! /^[a-f0-9]{64}$/.test(row.hash))throw Error('Invalid owner credential');
+ return {...u,salt:row.salt,hash:row.hash,bootstrapId:base,rotated:true};
+}
+async function ownerHmac(cfg,value){
+ const key=await crypto.subtle.importKey('raw',enc.encode(cfg.rateKey),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ return hex(await crypto.subtle.sign('HMAC',key,enc.encode(value)));
+}
+async function passwordVerifier(cfg,u,password){
+ return u?.rotated?ownerHmac(cfg,'owner-password-v1:'+u.salt+':'+password):digest((u?.salt||'00000000000000000000000000000000')+':'+password);
+}
 function authCookie(request){
  const v=(request.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);
  return /^[a-f0-9]{64}$/.test(v||'')?v:null;
@@ -25,7 +42,7 @@ function setSessionCookie(value,age,remember=true){
 async function currentUser(request,env,cfg){
  const value=authCookie(request);if(!value||!cfg||!env.DB)return null;
  const row=await env.DB.prepare('SELECT email,credential_id FROM auth_sessions WHERE token_hash=? AND expires_at>?').bind(await digest(value),Date.now()).first();
- const u=cfg.users.find(x=>x.email===row?.email);return u&&eq(await digest(u.hash),row.credential_id)?u:null;
+ const u=await effectiveUser(env,cfg,cfg.users.find(x=>x.email===row?.email));return u&&eq(await digest(u.hash),row.credential_id)?u:null;
 }
 function authReply(data,status=200,cookie){
  const r=json(data,status);if(cookie)r.headers.set('Set-Cookie',cookie);return r;
@@ -46,8 +63,8 @@ async function login(request,env,cfg){
  // Atomic increment prevents concurrent attempts bypassing the limit.
  const limit=await env.DB.prepare('INSERT INTO auth_attempts(bucket,expires_at,attempts) VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET attempts=attempts+1 RETURNING attempts').bind(bucket,(windowId+1)*windowMs).first();
  if(limit.attempts>8)return authReply({error:'Thử quá nhiều lần. Vui lòng đợi tối đa 15 phút.'},429);
- const email=input.email.trim().toLowerCase(),u=cfg.users.find(x=>x.email===email);
- const candidate=await digest((u?.salt||'00000000000000000000000000000000')+':'+input.password);
+ const email=input.email.trim().toLowerCase(),u=await effectiveUser(env,cfg,cfg.users.find(x=>x.email===email));
+ const candidate=await passwordVerifier(cfg,u,input.password);
  if(!eq(candidate,u?.hash||'0'.repeat(64))||!u)return authReply({error:'Email hoặc mật khẩu không đúng.'},401);
  const t=token(),age=input.remember===true?30*86400:12*3600;
  const previous=authCookie(request);
@@ -60,5 +77,39 @@ async function login(request,env,cfg){
 async function logout(request,env){
  if(!safePost(request))return authReply({error:'Yêu cầu không hợp lệ.'},403);
  const t=authCookie(request);if(t&&env.DB)await env.DB.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await digest(t)).run();
+ return authReply({ok:true},200,setSessionCookie('',0));
+}
+
+
+// Generate the replacement on the server before committing, so the owner can
+// save it even if the eventual change response is lost. No arbitrary weak input.
+// The ticket is bound to the current credential and session, and expires.
+async function ownerPasswordApi(request,env,cfg,identity){
+ if(!canManageLetters(identity))return json({error:'Chỉ Quang Minh có quyền đổi mật khẩu.'},403);
+ if(!safePost(request))return json({error:'Yêu cầu không hợp lệ.'},403);
+ const input=await readLetterInput(request);
+ if(!input)return json({error:'Yêu cầu không hợp lệ.'},400);
+ const now=Date.now(),session=await digest(authCookie(request));
+ const ticketFor=(password,expires)=>ownerHmac(cfg,'owner-change-v1:'+identity.email+':'+identity.hash+':'+session+':'+expires+':'+password);
+ if(input.action==='prepare'){
+  const password=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const expires=now+10*60000;
+  return json({password,expires,ticket:await ticketFor(password,expires)});
+ }
+ if(input.action!=='change'||typeof input.currentPassword!=='string'||input.currentPassword.length>256||! /^[A-Za-z0-9_-]{32}$/.test(input.password||'')||! /^[a-f0-9]{64}$/.test(input.ticket||'')||!Number.isSafeInteger(input.expires)||input.expires<now||input.expires>now+10*60000)return json({error:'Yêu cầu hết hạn hoặc không hợp lệ. Tạo mật khẩu mới lại.'},400);
+ if(!eq(await ticketFor(input.password,input.expires),input.ticket))return json({error:'Mật khẩu tạo mới không hợp lệ.'},400);
+ const windowMs=15*60000,windowId=Math.floor(now/windowMs);
+ const bucket=await digest(cfg.rateKey+':owner-change:'+identity.email+':'+windowId);
+ const limit=await env.DB.prepare('INSERT INTO auth_attempts(bucket,expires_at,attempts) VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET attempts=attempts+1 RETURNING attempts').bind(bucket,(windowId+1)*windowMs).first();
+ if(limit.attempts>5)return json({error:'Thử quá nhiều lần. Vui lòng đợi tối đa 15 phút.'},429);
+ if(!eq(await passwordVerifier(cfg,identity,input.currentPassword),identity.hash))return json({error:'Mật khẩu hiện tại không đúng.'},400);
+ const salt=hex(crypto.getRandomValues(new Uint8Array(16))),hash=await passwordVerifier(cfg,{rotated:true,salt},input.password);
+ // Compare current verifier on update to prevent concurrent password rotations.
+ const result=identity.rotated?
+ await env.DB.prepare('UPDATE auth_owner_password SET salt=?,hash=?,updated_at=? WHERE email=? AND bootstrap_id=? AND hash=?').bind(salt,hash,now,identity.email,identity.bootstrapId,identity.hash).run():
+ await env.DB.prepare('INSERT INTO auth_owner_password(email,bootstrap_id,salt,hash,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(email) DO UPDATE SET bootstrap_id=excluded.bootstrap_id,salt=excluded.salt,hash=excluded.hash,updated_at=excluded.updated_at WHERE auth_owner_password.bootstrap_id<>excluded.bootstrap_id').bind(identity.email,identity.bootstrapId,salt,hash,now).run();
+ if(!result.meta.changes)return json({error:'Mật khẩu đã thay đổi. Hãy đăng nhập lại.'},409);
+ // CurrentUser verifies credential_id on every request: all old owner sessions
+ // are invalid immediately even if cleanup is interrupted. Nhã is untouched.
  return authReply({ok:true},200,setSessionCookie('',0));
 }

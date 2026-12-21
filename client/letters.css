@@ -97,3 +97,8 @@ dialog.letter-dialog.letter-reader{overflow:hidden;max-height:calc(100dvh - 24px
 .greeting-edit-actions,.greeting-savebar{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .greeting-savebar{position:sticky;bottom:0;background:#fffdf8;padding:10px 0;z-index:2;border-top:1px solid #e4dfd3}
 @media(max-width:520px){.greeting-owner-actions{width:100%;margin:0}.greeting-owner-actions button{flex:1;min-width:130px}.greeting-copy{padding:17px 18px 8px}.greeting-landscape{height:115px}.event-cover-art{height:135px}.event-cover-art img{width:185px}.greeting-savebar button{flex:1}}
+
+.password-candidate{display:grid;gap:8px;border:1px solid #e4dfd3;padding:12px;border-radius:12px;background:#faf7ef}
+#ownerPasswordForm .greeting-option{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#ownerPasswordForm .greeting-option input{width:22px;height:22px;flex:none;accent-color:#427d70}
+#ownerPasswordForm button:disabled{opacity:.55;cursor:not-allowed}

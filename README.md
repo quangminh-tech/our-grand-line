@@ -1,3 +1,30 @@
+# Our Grand Line V18 — Đổi mật khẩu riêng cho Quang Minh
+
+## Nâng cấp từ V17 (không tạo lại tài khoản)
+
+1. Sao lưu D1. Giữ nguyên repository, Worker, database, domain và secrets.
+2. Giải nén bản V18, chép đè lên repo hiện tại. Không dùng `--delete`:
+   ```bash
+   rsync -av --exclude='.git' "$HOME/Downloads/Our-Grand-Line-V18/" ./
+   npm test
+   ```
+3. Commit `Release V18 - Owner password rotation` và Push origin trên GitHub Desktop.
+4. GitHub Actions > Deploy Cloudflare > Run workflow > main > tick **apply_migrations** > Run workflow. Migration 0005_owner_password.sql chỉ tạo bảng mới; không thay đổi các bảng cũ. Các migration trước vẫn nguyên vẹn.
+5. Đợi deploy xanh, tải lại trang. Không chạy lại `auth:setup`, `push:setup` hoặc `configure` nếu không cần thiết.
+
+## Đổi mật khẩu
+
+- Quang Minh đăng nhập bằng mật khẩu hiện có > Cài đặt > Đổi mật khẩu. Nhập mật khẩu hiện tại, tạo mật khẩu ngẫu nhiên 32 ký tự, sao chép và lưu vào password manager. Xác nhận đã lưu, rồi bấm Đổi mật khẩu & đăng nhập lại. Mật khẩu tạo trước khi xác nhận chỉ có hiệu lực 10 phút.
+- Không nhập mật khẩu tùy ý: cơ chế hiện tại sử dụng mật khẩu ngẫu nhiên entropy cao thay vì mật khẩu do người dùng tự nghĩ (phù hợp thiết kế xác thực của các bản trước trên Workers Free).
+- Chỉ tài khoản Quang Minh được đổi chính mật khẩu của mình; Khuê Nhã không thấy nút và API cũng từ chối tài khoản này. Không có đổi mật khẩu của Nhã, quên mật khẩu hay khôi phục tự động. Tiếp tục giữ mật khẩu của Nhã như cũ.
+- Mật khẩu mới không ghi plaintext vào D1, GitHub hoặc localStorage; D1 lưu verifier có salt và HMAC bằng secret sẵn có. Phiên đăng nhập cũ của Quang Minh không còn hợp lệ sau đổi; Nhã không bị đăng xuất. Nếu mất kết nối khi xác nhận, hãy thử mật khẩu mới đã lưu trước.
+- Không chạy lại auth:setup (sẽ cấp lại cả hai mật khẩu và vô hiệu override). Không rollback Worker xuống V17 hoặc cũ hơn sau khi đổi, vì bản cũ không đọc override này và có thể chấp nhận mật khẩu khởi tạo cũ. Giữ secret AUTH_USERS hiện tại khi redeploy V18+.
+- Kiểm thử tự động trên SQLite mô phỏng D1: phân quyền, CSRF, xác nhận mật khẩu hiện tại, vé hết hạn/chỉnh sửa, đổi đồng thời, vô hiệu phiên và mật khẩu cũ, bảo toàn mật khẩu Nhã, dữ liệu nhật ký và thiệp. Chưa thử trên production hoặc trình duyệt thật.
+
+---
+
+## Tài liệu V17 và trước đó (tham khảo)
+
 # Our Grand Line V17 — Hai popup độc lập
 
 ## Nâng cấp từ V16
