@@ -56,9 +56,11 @@ async function readSnapshot(db, owner){
   const direct=['wishlist','fund','fundAllocations','healthCases','medications','medicationLogs'];
   for(let i=0;i<direct.length;i++)data[direct[i]]=result[i+1].results.map(r=>JSON.parse(r.payload));
   for(const row of [...result[7].results,...result[8].results])if(diaryLists.includes(row.kind))data[row.kind].push(JSON.parse(row.payload));
+  data.fund=normalizeFundRows(data);
   return {revision:head.rev,data};
 }
 async function commitSnapshot(db,owner,expected,data,editor){
+  data={...data,fund:normalizeFundRows(data)};
   const rev=crypto.randomUUID(),meta={...data};
   for(const k of diaryLists)delete meta[k];
   meta.lastUpdatedBy=editor;meta.lastUpdatedAt=new Date().toISOString();
@@ -109,6 +111,12 @@ async function diaryApi(request,env,owner,editor){
     const current=await readWithdrawalProtection(env.DB,owner);
     if(current.revision!==input.revision)return json({error:'Dữ liệu đã thay đổi trên thiết bị khác.'},409);
     if(!withdrawalProtected(current.data,input.data))return json({error:'Khoản rút phải được Khuê Nhã duyệt. Lịch sử rút không thể sửa trực tiếp.'},403);
+    const pending=ledgerSummary(input.data).unfundedAllocations;
+    if(pending.length||Object.values(fundActualShortfalls(input.data)).some(v=>v<0)){
+      const previous=(await readSnapshot(env.DB,owner)).data;
+      if(worsensActualFund(previous,input.data))return json({error:'Không thể làm âm số dư thực tế hoặc mục tiêu.'},422);
+      if(pending.some(id=>!previous?.fundAllocations.some(r=>r.id===id&&withdrawalEqual(r,input.data.fundAllocations.find(x=>x.id===id)))))return json({error:'Không thể phân bổ khoản tiền chưa góp thực tế.'},422);
+    }
     const result=await commitSnapshot(env.DB,owner,input.revision,input.data,editor);
     return result.conflict?json({error:'Dữ liệu đã thay đổi trên thiết bị khác.'},409):json(result);
   }catch(error){

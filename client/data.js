@@ -21,6 +21,7 @@ function readDiaryData(raw,base) {
   if(raw.favoriteItems!=null&&(!Array.isArray(raw.favoriteItems)||raw.favoriteItems.some(item=>!isRecord(item)||typeof item.name!=='string'||typeof item.key!=='string')))throw Error('Invalid favorites');
   if(result.events.some(e=>typeof e.title!=='string'||!validDate(e.date)))throw Error('Invalid event');
   if(result.fund.some(e=>!validDate(e.date)||!Number.isSafeInteger(Number(e.amount))||Number(e.amount)<=0||!['Đóng góp','Chi từ quỹ'].includes(e.type)))throw Error('Invalid fund');
+  result.fund=normalizeFundRows(result);
   if(!['birthday','partnerBirthday','anniversary'].every(k=>!result.profile[k]||validDate(result.profile[k])))throw Error('Invalid profile date');
   for(const key of ['gutLogs','periodLogs']){
     if(result[key].some(x=>!validDate(x.date)||typeof x.id!=='string'||(x.symptoms!==undefined&&(!Array.isArray(x.symptoms)||x.symptoms.some(v=>typeof v!=='string')))||(x.flags!==undefined&&(!Array.isArray(x.flags)||x.flags.some(v=>typeof v!=='string')))))throw Error('Invalid '+key);

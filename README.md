@@ -1,3 +1,14 @@
+# Our Grand Line V28 — Cam kết góp & tiền thực tế
+
+- Khi nhập khoản góp chọn Đã góp hoặc Cam kết góp. Ngày tương lai luôn thành cam kết.
+- Sổ quỹ, biểu đồ sáu tháng, hình heo, đóng góp từng người, số dư khả dụng, tiến độ mục tiêu chỉ tính khoản thực tế. Thanh tiến độ màu vàng thể hiện dự kiến khi cộng cam kết, xanh là thực tế.
+- Khi đến hoặc quá ngày hẹn, chuông trong app có nhắc cho cả hai. Không tự ghi tiền, không gửi push riêng. Nút Đã góp tiền cho phép xác nhận trước/đúng/sau lịch; ngày thực tế không được tương lai. Xác nhận chuyển bản ghi cũ cùng ID, lưu ngày cam kết gốc. Hai tài khoản dùng chung D1. Đây là sổ ghi chép tự xác nhận, không kết nối ngân hàng.
+- Tương thích dữ liệu: khoản góp chưa có trạng thái và ngày sau 21/12/2026 (hoặc ngày snapshot cũ hơn) được coi là cam kết; dữ liệu ngày trước/đúng mốc coi là đã góp, không thể biết lịch sử cam kết chưa được lưu. Khoản phân bổ cũ chưa đủ tiền được giữ nhưng không tính thực tế cho đến khi đủ tiền. Hãy rà soát các bản ghi cũ. Không xóa, không tạo DB, không migration.
+- Quy trình Nhã duyệt rút vẫn giữ nguyên, Worker chỉ cho rút tiền thực tế đủ số dư. Không cho sửa làm âm số dư thực tế. Xuất CSV có trạng thái và ngày hẹn gốc.
+- Cập nhật chép đè source V27, giữ wrangler.jsonc và secrets, npm test, push/deploy như cũ. Hai thiết bị tải lại phiên bản V28 sau deploy. Không chạy lại auth:setup. Chưa deploy production.
+
+---
+
 # Our Grand Line V27 — Rút heo & trái tim yêu thương
 
 - Rút heo tạo yêu cầu có nguồn tiền, số tiền và lý do. Chỉ tài khoản Nhã duyệt hoặc từ chối; người gửi có thể hủy yêu cầu chờ.

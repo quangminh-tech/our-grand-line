@@ -40,3 +40,6 @@
 .daily-care-history-row.selected{border-color:#c38397;background:#fff0f3}
 .daily-care-history-row small{display:block;color:var(--muted);font-size:12px}
 @media(prefers-reduced-motion:reduce){.daily-care-progress .task-progress span{transition:none}.daily-care-heart:active{transform:none}}
+
+/* Actual contributions and pledges are visibly distinct. */
+.fund-promises{grid-column:1/-1}.contribution-row{padding:12px;border:1px solid #ead9b7;border-radius:12px;background:#fffbf1;min-width:0}.contribution-row small{display:block;color:var(--muted);overflow-wrap:anywhere;margin:4px 0}.contribution-row p{font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap;margin:5px 0}.contribution-row .actions{margin-top:8px}.goal-promise-line{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fbefda;color:#89612d;border-radius:9px;padding:9px;margin:8px 0;font-size:13px}.goal-dual-progress{position:relative;overflow:hidden}.goal-dual-progress>.goal-projected,.goal-dual-progress>.goal-actual{position:absolute;inset:0 auto 0 0;height:100%;border-radius:inherit}.goal-dual-progress>.goal-projected{background:#dfbd83}.goal-dual-progress>.goal-actual{background:#81aa99}

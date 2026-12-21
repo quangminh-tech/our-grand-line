@@ -58,7 +58,7 @@ function fundMonths(records=d.fund, now=today()) {
   });
   const lookup=new Map(buckets.map(b=>[b.key,b]));
   for(const x of records) {
-    if(!x.date||x.date>now) continue;
+    if(!x.date||x.date>now||fundIsPlanned(x,typeof d==='undefined'?{}:d)) continue;
     const b=lookup.get(x.date.slice(0,7)), amount=Number(x.amount);
     if(!b||!Number.isFinite(amount)||amount<=0)continue;
     if(x.type==='Đóng góp')b.incoming+=amount;
@@ -73,7 +73,7 @@ function fundChart() {
   return '<section class="card dash-chart">'+dashboardHeading('Thu chi 6 tháng')+
     '<div class="chart-totals"><div><span><i class="chart-dot deposit"></i>Đóng góp</span><strong>'+money(total.in)+'</strong></div><div><span><i class="chart-dot spending"></i>Chi tiêu</span><strong>'+money(total.out)+'</strong></div></div>'+
     '<div class="fund-bars" role="img" aria-label="'+esc(buckets.map(b=>b.label+': góp '+money(b.incoming)+', chi '+money(b.outgoing)).join('; '))+'">'+buckets.map(b=>'<div class="fund-bar-month"><div class="bar-pair"><span class="chart-bar deposit" style="--bar:'+b.incoming/max*100+'%" title="'+esc(b.label+' · Góp '+money(b.incoming))+'"></span><span class="chart-bar spending" style="--bar:'+b.outgoing/max*100+'%" title="'+esc(b.label+' · Chi '+money(b.outgoing))+'"></span></div><small>'+b.label+'</small></div>').join('')+'</div>'+
-    (!hasData?'<small class="chart-empty">Chưa có giao dịch trong 6 tháng</small>':'')+'</section>';
+    (!hasData?'<small class="chart-empty">Chưa có giao dịch thực tế trong 6 tháng</small>':'')+'</section>';
 }
 function healthWeekCounts() {
   const start=add(today(),-6), occurrences=healthOccurrences(start,today());

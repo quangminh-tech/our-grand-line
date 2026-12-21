@@ -126,6 +126,20 @@ const homepage=await call('/','GET',cookies.owner1);assert.equal(homepage.status
  const future=structuredClone(snap.data);future.fund.push({id:'future',type:'Đóng góp',goalId:'g1',amount:900000,date:'2099-01-01',person:'Quang'});
  assert.equal((await req('PUT','owner1',{revision:snap.revision,data:future})).status,200);
  snap=await load();assert.equal((await send('owner1',{action:'create',id:crypto.randomUUID(),goalId:'g1',amount:500000,note:'Future balance test',revision:snap.revision})).status,422);
+ assert.equal(snap.data.fund.find(r=>r.id==='future').fundStatus,'planned');
+ const invalid=structuredClone(snap.data);invalid.fund.find(r=>r.id==='future').fundStatus='confirmed';
+ assert.equal((await req('PUT','owner1',{revision:snap.revision,data:invalid})).status,422);
+ const overdue=structuredClone(snap.data);overdue.fund.push({id:'promise-overdue',type:'Đóng góp',fundStatus:'planned',goalId:'g1',amount:600000,date:'2026-12-19',person:'Quang'});
+ assert.equal((await req('PUT','owner1',{revision:snap.revision,data:overdue})).status,200);
+ snap=await load();
+ assert.equal((await send('owner1',{action:'create',id:crypto.randomUUID(),goalId:'g1',amount:500000,note:'Overdue remains pending',revision:snap.revision})).status,422);
+ const confirmed=structuredClone(snap.data);Object.assign(confirmed.fund.find(r=>r.id==='promise-overdue'),{fundStatus:'confirmed',date:'2026-12-20',plannedDate:'2026-12-19'});
+ assert.equal((await req('PUT','owner1',{revision:snap.revision,data:confirmed})).status,200);
+ assert.equal((await req('PUT','owner2',{revision:snap.revision,data:confirmed})).status,409);
+ snap=await load();
+ assert.equal(snap.data.fund.filter(r=>r.id==='promise-overdue').length,1);
+ assert.equal((await send('owner1',{action:'create',id:crypto.randomUUID(),goalId:'g1',amount:500000,note:'Confirmed cash available',revision:snap.revision})).status,200);
+ console.log('PASS: pledge persistence, overdue exclusion, explicit confirmation, revision conflict, available withdrawal after confirmation');
  console.log('PASS: withdrawal approval, role access, no direct or duplicate deductions, immutable history, rejected request, future funds excluded');
 }
 const admin='/api/letters/manage',inbox='/api/letters/inbox',ownerCookie=cookies.owner1,recipientCookie=cookies.owner2;

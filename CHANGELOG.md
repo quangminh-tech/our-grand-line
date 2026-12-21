@@ -1,3 +1,9 @@
+## V28
+- Explicit contribution pledges, confirmed cash, due/overdue reminders, original planned date and actual date.
+- Goal progress projected vs actual; all ledger, chart, per-person and withdrawal totals exclude unconfirmed pledges.
+- Legacy future records remain pending after due date; preserved unfunded legacy allocations; no migration.
+- Regression tests for due-day rollover, confirmation, duplicate/CAS protection and approved withdrawal availability.
+
 ## V27
 - Nhã-only withdrawal approval; atomic ledger posting, protected approval history, reject/cancel, shared pending and decision reminders.
 - Date-specific daily care with heart completion, daily history, CRUD and legacy task preservation.

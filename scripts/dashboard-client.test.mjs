@@ -57,7 +57,7 @@ test('both accounts see withdrawals and only Nha has approval actions',()=>{
 test('legacy care tasks keep known completion dates and preserve text and ids',()=>{
  const source=read('client/data.js'),app=read('client/app.js');
  const context=vm.createContext({parse:s=>new Date(s+'T12:00:00'),dateKey:d=>d.toISOString().slice(0,10),validCareTemplates:()=>true});
- vm.runInContext(app.slice(app.indexOf('const defaults='),app.indexOf('let d=defaults()'))+source,context);
+ vm.runInContext(app.slice(app.indexOf('const defaults='),app.indexOf('let d=defaults()'))+read('client/relations.js')+source,context);
  const rows=vm.runInContext("readDiaryData({lastUpdatedAt:'2026-12-21T18:00:00Z',tasks:[{id:'a',text:'A',daily:true,done:'2026-12-20'},{id:'b',text:'B',daily:true,done:''}]},defaults()).tasks",context);
  assert.equal(rows[0].date,'2026-12-20');
  assert.equal(rows[0].done,'2026-12-20');
