@@ -1,3 +1,11 @@
+# Our Grand Line V26 — Dashboard layout hotfix
+
+- Lịch sắp tới: mỗi sự kiện dùng toàn bộ bề rộng thẻ; nút tự xuống dòng ở màn hình hẹp, không ép chữ thành cột.
+- Bỏ CSS xung đột; các thẻ dashboard không bị kéo giãn theo thẻ khác. Thêm trạng thái rỗng cho việc chăm sóc.
+- Giữ nguyên D1, tài khoản, migrations và CRUD V25. Không chạy lại auth:setup.
+
+---
+
 # Our Grand Line V25 — Quản lý chỉnh sửa và xóa bản ghi
 
 - Sức khỏe → Chu kỳ → Việc em cần: sửa nội dung ngay trên từng dòng, giữ ID, ngày và trạng thái hoàn thành. Thêm/xóa như cũ.

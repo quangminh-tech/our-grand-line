@@ -1,3 +1,6 @@
+## V26
+- Fix conflicting upcoming-event grid rules and flex wrapping. Prevent dashboard card stretching. Add empty care-task state.
+
 ## V25
 - Editable daily care requests, preserving IDs and completion; history edit/delete and note clearing.
 - Edit meal logs, medication logs, discomfort and fund allocations; guarded deletion, source calendar actions.

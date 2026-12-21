@@ -1,5 +1,5 @@
 /* Dashboard: intentional compact composition; no chart libraries or external requests. */
-.visual-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 14px;align-items:stretch}
+.visual-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 14px;align-items:start}
 .visual-dashboard .card{min-width:0;margin:0;box-shadow:var(--shadow)}
 .dash-heading{margin-bottom:14px}
 .dash-heading h2{font-size:18px;line-height:1.25}
@@ -45,8 +45,15 @@
 .week-track i{display:block;width:100%;background:#5f9b86}
 .chart-key{display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:8px}
 .compact-task-list{margin-bottom:9px}.compact-task-list .task{font-size:13px}.compact-task-list .task small{display:none}
-.dash-upcoming{grid-column:1/-1}.dash-upcoming .rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.dash-upcoming .entry{min-width:0}.dash-upcoming .entry .flex1{min-width:0;overflow-wrap:anywhere}
+/* Each event occupies the full card width, even when the dashboard has three columns. */
+.dash-upcoming{grid-column:auto}
+.dash-upcoming .rows{display:grid;grid-template-columns:minmax(0,1fr)}
+.dash-upcoming .entry{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.dash-upcoming .entry>.flex1{flex:1 1 130px;min-width:0;word-break:normal;overflow-wrap:anywhere}
+.dash-upcoming .entry>button{flex:0 0 auto;max-width:100%;white-space:normal}
+.dash-upcoming .entry>button.mini{font-size:13px;padding:7px 9px}
+.dash-upcoming .entry small{line-height:1.45}
+.dashboard-tasks .task-empty{padding:9px 0;font-size:13px;color:var(--muted)}
 .cycle-compact .cycle-event-head{padding:11px 15px}.cycle-compact .cycle-date{width:54px;min-width:54px}
 .cycle-compact .cycle-date strong{font-size:27px}
 .cycle-compact .cycle-event-head h2{font-size:18px}
@@ -65,8 +72,8 @@
 @keyframes merry-sail{0%{left:-28%;opacity:0}12%{opacity:1}86%{opacity:1}100%{left:100%;opacity:0}}
 @keyframes merry-bob{from{transform:scaleX(-1) rotate(-4deg) translateY(0)}to{transform:scaleX(-1) rotate(3deg) translateY(-6px)}}
 @keyframes sea-wave{to{background-position:-48px 0}}
-@media(min-width:1350px){.visual-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))}.wellness-chart{grid-column:span 2}.dash-upcoming{grid-column:auto}.dash-upcoming .rows{grid-template-columns:1fr}.favorites-highlight .pref-highlight-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media(max-width:1050px){.dash-upcoming .rows{grid-template-columns:1fr}.visual-dashboard .pig-stage-wrap{width:94px;height:94px}.visual-dashboard .pig-sprite.pig-image{width:92px;height:92px}.wellness-top{gap:12px}}
+@media(min-width:1350px){.visual-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))}.wellness-chart{grid-column:span 2}.favorites-highlight .pref-highlight-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:1050px){.visual-dashboard .pig-stage-wrap{width:94px;height:94px}.visual-dashboard .pig-sprite.pig-image{width:92px;height:92px}.wellness-top{gap:12px}}
 @media(max-width:800px){.visual-dashboard{grid-template-columns:1fr;gap:10px}.cycle-compact .cycle-event-head{flex-wrap:wrap}.cycle-compact-actions{width:100%;justify-content:flex-start}.cycle-compact-actions button{flex:1}.favorites-highlight .pref-highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.visual-dashboard .pig-stage-wrap{width:110px;height:110px}.visual-dashboard .pig-sprite.pig-image{width:108px;height:108px}.merry-hero{min-height:122px!important}}
 @media(prefers-reduced-motion:reduce){#voyage-loader,.voyage-traveller,.voyage-traveller img,.voyage-sea,.chart-bar{animation:none;transition:none}.voyage-traveller{left:calc(50% - 54px)}}
 .data-warning{background:#fff2d5;border:1px solid #efcf94;color:#805e28;padding:12px;border-radius:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
